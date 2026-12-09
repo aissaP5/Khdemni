@@ -8,6 +8,7 @@ class KhdemniMatchWizard(models.TransientModel):
 
     job_id = fields.Many2one('khdemni.hr.job', string='Poste à pourvoir', required=True)
     target_mode = fields.Selection([
+        ('applied', 'Candidats ayant postulé à ce poste'),
         ('all', 'Tous les candidats validés'),
         ('selected', 'Sélection manuelle de candidats')
     ], string='Candidats cibles', default='all', required=True)
@@ -24,7 +25,9 @@ class KhdemniMatchWizard(models.TransientModel):
         if not job.skill_line_ids:
             raise UserError(_("Le poste '%s' ne comporte aucune compétence requise configurée.") % job.name)
 
-        if self.target_mode == 'all':
+        if self.target_mode == 'applied':
+            candidates = self.env['khdemni.hr.candidate'].search([('job_id', '=', job.id)])
+        elif self.target_mode == 'all':
             candidates = self.env['khdemni.hr.candidate'].search([])
         else:
             candidates = self.candidate_ids

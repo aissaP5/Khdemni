@@ -32,6 +32,14 @@ class KhdemniCandidate(models.Model):
         index=True
     )
     current_role = fields.Char(string='Titre / Poste actuel', tracking=True)
+    job_id = fields.Many2one(
+        'khdemni.hr.job',
+        string='Poste visé',
+        tracking=True,
+        index=True,
+        domain="[('active', '=', True)]",
+        help="Poste pour lequel le candidat dépose sa candidature."
+    )
     professional_summary = fields.Text(string='Synthèse du parcours professionnel', tracking=True)
     education = fields.Char(string='Dernier diplôme / Formation')
     experience_years = fields.Float(string='Années d\'expérience totale', default=1.0, tracking=True)
@@ -228,6 +236,24 @@ class KhdemniCandidate(models.Model):
 
     def action_validate_profile(self):
         self.write({'stage': 'verified'})
+
+    def action_analyze_for_job(self):
+        """Lance l'analyse d'adéquation IA pour le poste visé par ce candidat."""
+        self.ensure_one()
+        if not self.job_id:
+            raise UserError(_("Veuillez d'abord sélectionner un poste visé pour ce candidat."))
+        if not self.job_id.skill_line_ids:
+            raise UserError(_("Le poste '%s' ne comporte aucune compétence requise configurée.") % self.job_id.name)
+        engine = self.env['khdemni.matching.engine']
+        match = engine.compute_single_match(self.job_id, self)
+        return {
+            'name': _('Analyse IA — %s') % self.job_id.name,
+            'type': 'ir.actions.act_window',
+            'res_model': 'khdemni.hr.match',
+            'res_id': match.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     def action_hr_review(self):
         self.write({'stage': 'hr_review'})

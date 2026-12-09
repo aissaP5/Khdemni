@@ -7,8 +7,9 @@
             <list string="Vivier de Candidats">
                 <field name="reference"/>
                 <field name="name"/>
-                <field name="first_name" optional="show"/>
-                <field name="last_name" optional="show"/>
+                <field name="first_name" optional="hide"/>
+                <field name="last_name" optional="hide"/>
+                <field name="job_id" optional="show"/>
                 <field name="current_role"/>
                 <field name="experience_years" string="Expérience (ans)"/>
                 <field name="education"/>
@@ -27,6 +28,7 @@
                 <header>
                     <button name="action_extract_cv" string="Extraire le CV (IA)" type="object" class="btn-primary" invisible="not cv_file"/>
                     <button name="action_confirm_extracted_skills" string="Confirmer les compétences suggérées" type="object" class="btn-secondary" invisible="not extracted_skills_suggestion"/>
+                    <button name="action_analyze_for_job" string="Analyser pour ce poste" type="object" class="btn-primary" invisible="not job_id"/>
                     <button name="action_validate_profile" string="Valider le profil" type="object" class="btn-secondary" invisible="stage != 'new'"/>
                     <button name="action_schedule_interview" string="Convoquer en entretien" type="object" class="btn-secondary" invisible="stage not in ('analyzed', 'hr_review')"/>
                     <button name="action_select" string="Retenir la candidature" type="object" class="btn-success" invisible="stage not in ('hr_review', 'interview')"/>
@@ -52,6 +54,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="job_id" options="{'no_create': True}"/>
                             <field name="first_name" placeholder="Prénom"/>
                             <field name="last_name" placeholder="Nom"/>
                             <field name="experience_years"/>
@@ -117,6 +120,7 @@
             <search string="Recherche Candidats">
                 <field name="name"/>
                 <field name="reference"/>
+                <field name="job_id"/>
                 <field name="current_role"/>
                 <field name="education"/>
                 <separator/>
@@ -125,6 +129,7 @@
                 <filter string="En revue RH" name="hr_review" domain="[('stage', '=', 'hr_review')]"/>
                 <filter string="Retenus" name="selected" domain="[('stage', '=', 'selected')]"/>
                 <group expand="0" string="Regrouper par">
+                    <filter string="Poste visé" name="group_by_job" context="{'group_by': 'job_id'}"/>
                     <filter string="Étape de recrutement" name="group_by_stage" context="{'group_by': 'stage'}"/>
                     <filter string="Niveau d'études" name="group_by_education" context="{'group_by': 'education'}"/>
                 </group>
