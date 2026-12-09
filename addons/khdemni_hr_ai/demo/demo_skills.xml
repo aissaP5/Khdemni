@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="skill_java" model="khdemni.hr.skill">
+        <field name="name">Java</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">java 17, java 11, spring boot, jee, j2ee</field>
+        <field name="description">Langage orienté objet pour applications d'entreprise robustes.</field>
+    </record>
+
+    <record id="skill_javascript" model="khdemni.hr.skill">
+        <field name="name">JavaScript</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">js, ecmascript, es6, frontend js</field>
+        <field name="description">Langage standard du Web pour le développement front-end et back-end Node.js.</field>
+    </record>
+
+    <record id="skill_typescript" model="khdemni.hr.skill">
+        <field name="name">TypeScript</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">ts, typed javascript</field>
+        <field name="description">Sur-ensemble typé de JavaScript pour applications de grande envergure.</field>
+    </record>
+
+    <record id="skill_sql" model="khdemni.hr.skill">
+        <field name="name">SQL</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">structured query language, rdbms, sql server</field>
+        <field name="description">Langage déclaratif de requête et de manipulation de données relationnelles.</field>
+    </record>
+
+    <record id="skill_kubernetes" model="khdemni.hr.skill">
+        <field name="name">Kubernetes</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">k8s, orchestration conteneurs</field>
+        <field name="description">Plateforme d'orchestration et d'automatisation de clusters de conteneurs.</field>
+    </record>
+
+    <record id="skill_xml" model="khdemni.hr.skill">
+        <field name="name">XML</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">qweb, xpath, xml views, rss</field>
+        <field name="description">Langage de balisage utilisé pour les vues et configurations Odoo.</field>
+    </record>
+
+    <record id="skill_django" model="khdemni.hr.skill">
+        <field name="name">Django</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">django framework, django orm, drf</field>
+        <field name="description">Framework web Python tout-en-un pour applications web modulaires.</field>
+    </record>
+
+    <record id="skill_data_analysis" model="khdemni.hr.skill">
+        <field name="name">Data Analysis</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">analyse de données, pandas, numpy, bi, statistiques</field>
+        <field name="description">Nettoyage, exploration et valorisation analytique de données.</field>
+    </record>
+
+    <record id="skill_teamwork" model="khdemni.hr.skill">
+        <field name="name">Teamwork</field>
+        <field name="category">soft</field>
+        <field name="skill_type">soft</field>
+        <field name="synonyms">travail d'équipe, esprit d'équipe, collaboration transverse</field>
+        <field name="description">Capacité d'intégration et d'entraide active au sein d'un collectif de travail.</field>
+    </record>
+
+    <record id="skill_problem_solving" model="khdemni.hr.skill">
+        <field name="name">Problem Solving</field>
+        <field name="category">soft</field>
+        <field name="skill_type">soft</field>
+        <field name="synonyms">résolution de problèmes, esprit d'analyse, rigueur intellectuelle</field>
+        <field name="description">Aptitude à décomposer un problème complexe et à concevoir une solution pragmatique.</field>
+    </record>
+
+    <record id="skill_french" model="khdemni.hr.skill">
+        <field name="name">French</field>
+        <field name="category">language</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">français, francais, langue française</field>
+        <field name="description">Maîtrise professionnelle du français écrit et oral.</field>
+    </record>
+
+    <record id="skill_arabic" model="khdemni.hr.skill">
+        <field name="name">Arabic</field>
+        <field name="category">language</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">arabe, arabic, العربية</field>
+        <field name="description">Maîtrise professionnelle de la langue arabe.</field>
+    </record>
+</odoo>

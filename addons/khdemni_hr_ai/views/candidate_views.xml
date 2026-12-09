@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_candidate_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.candidate.tree</field>
+        <field name="model">khdemni.hr.candidate</field>
+        <field name="arch" type="xml">
+            <list string="Vivier de Candidats">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="first_name" optional="show"/>
+                <field name="last_name" optional="show"/>
+                <field name="current_role"/>
+                <field name="experience_years" string="Expérience (ans)"/>
+                <field name="education"/>
+                <field name="stage" widget="badge" decoration-info="stage in ('new', 'verified')" decoration-primary="stage in ('analysis_pending', 'analyzed')" decoration-warning="stage in ('hr_review', 'interview')" decoration-success="stage == 'selected'" decoration-danger="stage == 'rejected'"/>
+                <field name="match_count" string="Nb Évaluations"/>
+                <field name="highest_score" string="Score Max (%)" widget="progressbar"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_candidate_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.candidate.form</field>
+        <field name="model">khdemni.hr.candidate</field>
+        <field name="arch" type="xml">
+            <form string="Profil Candidat Anonymisé">
+                <header>
+                    <button name="action_extract_cv" string="Extraire le CV (IA)" type="object" class="btn-primary" invisible="not cv_file"/>
+                    <button name="action_confirm_extracted_skills" string="Confirmer les compétences suggérées" type="object" class="btn-secondary" invisible="not extracted_skills_suggestion"/>
+                    <button name="action_validate_profile" string="Valider le profil" type="object" class="btn-secondary" invisible="stage != 'new'"/>
+                    <button name="action_schedule_interview" string="Convoquer en entretien" type="object" class="btn-secondary" invisible="stage not in ('analyzed', 'hr_review')"/>
+                    <button name="action_select" string="Retenir la candidature" type="object" class="btn-success" invisible="stage not in ('hr_review', 'interview')"/>
+                    <button name="action_reject" string="Non retenu" type="object" class="btn-danger" invisible="stage in ('selected', 'rejected')"/>
+                    <field name="stage" widget="statusbar" statusbar_visible="new,verified,analyzed,hr_review,interview,selected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_validate_profile" icon="fa-check-circle">
+                            <field name="match_count" widget="statinfo" string="Évaluations"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_validate_profile" icon="fa-percent">
+                            <field name="highest_score" widget="statinfo" string="Score Max %"/>
+                        </button>
+                    </div>
+                    <div class="kh-ethical-strip mb-3" role="alert">
+                        <span><i class="fa fa-shield me-2"/><strong>Anonymisation IA :</strong> Le nom et le prénom ne sont jamais transmis au moteur de scoring.</span>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label"><field name="reference"/></span>
+                        <h1><field name="name" placeholder="ex: Amine Benali (ou auto-rempli depuis le CV)"/></h1>
+                        <h3><field name="current_role" placeholder="ex: Développeur Backend Python / DevOps"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="first_name" placeholder="Prénom"/>
+                            <field name="last_name" placeholder="Nom"/>
+                            <field name="experience_years"/>
+                            <field name="education" placeholder="ex: Master 2 Génie Logiciel / Bac+5"/>
+                        </group>
+                        <group>
+                            <field name="cv_file" filename="cv_filename" string="Importer le CV (PDF / DOCX)"/>
+                            <field name="cv_filename" invisible="1"/>
+                            <field name="languages" placeholder="ex: Français, Anglais, Arabe"/>
+                            <field name="create_date" string="Date d'enregistrement" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Compétences" name="confirmed_skills">
+                            <field name="skill_line_ids">
+                                <list editable="bottom">
+                                    <field name="skill_id" options="{'no_create': True}"/>
+                                    <field name="proficiency_level"/>
+                                    <field name="years_of_experience"/>
+                                    <field name="evidence" placeholder="Projet, contexte de pratique..."/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="CV &amp; Extraction" name="cv_tab">
+                            <group>
+                                <group string="Statut de l'extraction">
+                                    <field name="cv_extraction_message"/>
+                                </group>
+                            </group>
+                            <group string="Reconnaissance de compétences en attente de validation RH" invisible="not extracted_skills_suggestion">
+                                <field name="extracted_skills_suggestion" nolabel="1"/>
+                            </group>
+                            <separator string="Texte brut extrait du document"/>
+                            <field name="cv_text" placeholder="Le texte extrait apparaîtra ici après analyse du fichier..." nolabel="1"/>
+                        </page>
+                        <page string="Parcours" name="summary_tab">
+                            <field name="professional_summary" placeholder="Résumé du profil, réalisations clés et aspirations professionnelles..."/>
+                        </page>
+                        <page string="Analyses" name="matches_tab">
+                            <field name="match_ids" readonly="1">
+                                <list>
+                                    <field name="job_id"/>
+                                    <field name="overall_score" widget="progressbar"/>
+                                    <field name="skill_score"/>
+                                    <field name="semantic_score"/>
+                                    <field name="experience_score"/>
+                                    <field name="hr_decision" widget="badge"/>
+                                    <field name="is_fallback" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_khdemni_candidate_search" model="ir.ui.view">
+        <field name="name">khdemni.hr.candidate.search</field>
+        <field name="model">khdemni.hr.candidate</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Candidats">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="current_role"/>
+                <field name="education"/>
+                <separator/>
+                <filter string="Validés par RH" name="verified" domain="[('stage', '=', 'verified')]"/>
+                <filter string="Analysés par l'IA" name="analyzed" domain="[('stage', '=', 'analyzed')]"/>
+                <filter string="En revue RH" name="hr_review" domain="[('stage', '=', 'hr_review')]"/>
+                <filter string="Retenus" name="selected" domain="[('stage', '=', 'selected')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Étape de recrutement" name="group_by_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="Niveau d'études" name="group_by_education" context="{'group_by': 'education'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_khdemni_candidate" model="ir.actions.act_window">
+        <field name="name">Vivier de Candidats</field>
+        <field name="res_model">khdemni.hr.candidate</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_khdemni_candidate_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enregistrez un profil candidat ou importez un CV (PDF/DOCX) pour démarrer l'analyse !
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_match_wizard_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.match.wizard.form</field>
+        <field name="model">khdemni.hr.match.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Lancement de l'Analyse d'Adéquation IA">
+                <sheet>
+                    <div class="kh-ethical-strip mb-3" role="alert">
+                        <span><i class="fa fa-shield me-2"/><strong>IA consultative :</strong> Les scores calculés éclairent votre évaluation sans aucune décision automatique.</span>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="job_id" options="{'no_create': True}"/>
+                            <field name="target_mode" widget="radio"/>
+                        </group>
+                    </group>
+                    <group invisible="target_mode != 'selected'">
+                        <field name="candidate_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_execute_matching" string="Lancer l'analyse sémantique &amp; scoring" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_khdemni_match_wizard" model="ir.actions.act_window">
+        <field name="name">Lancer une analyse de matching</field>
+        <field name="res_model">khdemni.hr.match.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

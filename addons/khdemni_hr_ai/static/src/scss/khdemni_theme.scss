@@ -1,0 +1,421 @@
+// ==============================================================
+// KHDEMNI — Enterprise B2B Editorial Theme & Global Utilities
+// ==============================================================
+
+.kh-editorial-title {
+    font-family: $kh-font-serif;
+    color: $kh-deep-forest;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.kh-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.kh-card {
+    background-color: $kh-paper;
+    border: 1px solid $kh-border;
+    border-radius: $kh-radius;
+    box-shadow: $kh-shadow-subtle;
+    transition: box-shadow $kh-transition-speed ease, border-color $kh-transition-speed ease, transform $kh-transition-speed ease;
+
+    &:hover {
+        border-color: darken($kh-border, 6%);
+        box-shadow: $kh-shadow-hover;
+    }
+}
+
+// Unified Button System
+.btn-primary-kh,
+.btn-secondary-kh,
+.btn-ghost-kh,
+.btn-success-kh,
+.btn-danger-kh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: $kh-radius-sm;
+    cursor: pointer;
+    transition: background-color $kh-transition-speed ease, border-color $kh-transition-speed ease, box-shadow $kh-transition-speed ease, transform 120ms ease;
+    text-decoration: none;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    &:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $kh-deep-forest;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    &.btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+}
+
+.btn-primary-kh {
+    background-color: $kh-deep-forest;
+    color: $kh-paper;
+    border: 1px solid $kh-deep-forest;
+
+    &:hover:not(:disabled) {
+        background-color: $kh-deep-forest-hover;
+        border-color: $kh-deep-forest-hover;
+        box-shadow: 0 2px 6px rgba(20, 45, 38, 0.18);
+    }
+}
+
+.btn-secondary-kh {
+    background-color: $kh-paper;
+    color: $kh-dark-ink;
+    border: 1px solid $kh-border;
+
+    &:hover:not(:disabled) {
+        background-color: $kh-warm-surface;
+        border-color: darken($kh-border, 12%);
+    }
+}
+
+.btn-ghost-kh {
+    background-color: transparent;
+    color: $kh-deep-forest;
+    border: 1px solid transparent;
+
+    &:hover:not(:disabled) {
+        background-color: rgba($kh-deep-forest, 0.07);
+    }
+}
+
+.btn-success-kh {
+    background-color: $kh-success-bg;
+    color: $kh-success-text;
+    border: 1px solid $kh-success-border;
+
+    &:hover:not(:disabled) {
+        background-color: darken($kh-success-bg, 4%);
+    }
+}
+
+.btn-danger-kh {
+    background-color: $kh-danger-bg;
+    color: $kh-danger-text;
+    border: 1px solid $kh-danger-border;
+
+    &:hover:not(:disabled) {
+        background-color: darken($kh-danger-bg, 3%);
+    }
+}
+
+// Skill & Status Badges
+.kh-badge-matching {
+    background-color: $kh-success-bg;
+    color: $kh-success-text;
+    border: 1px solid $kh-success-border;
+    border-radius: $kh-radius-sm;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kh-badge-missing {
+    background-color: $kh-danger-bg;
+    color: $kh-danger-text;
+    border: 1px solid $kh-danger-border;
+    border-radius: $kh-radius-sm;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kh-badge-related {
+    background-color: $kh-warning-bg;
+    color: $kh-warning-text;
+    border: 1px solid $kh-warning-border;
+    border-radius: $kh-radius-sm;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kh-badge-neutral {
+    background-color: $kh-neutral-bg;
+    color: $kh-neutral-text;
+    border: 1px solid $kh-neutral-border;
+    border-radius: $kh-radius-sm;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+// Decision & Ethical Pills
+.kh-decision-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: $kh-radius-pill;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid $kh-neutral-border;
+    background-color: $kh-neutral-bg;
+    color: $kh-neutral-text;
+    white-space: nowrap;
+
+    &.decision-hired,
+    &.decision-shortlisted {
+        background-color: $kh-success-bg;
+        border-color: $kh-success-border;
+        color: $kh-success-text;
+    }
+
+    &.decision-pending,
+    &.decision-review_needed {
+        background-color: $kh-warning-bg;
+        border-color: $kh-warning-border;
+        color: $kh-warning-text;
+    }
+
+    &.decision-rejected {
+        background-color: $kh-danger-bg;
+        border-color: $kh-danger-border;
+        color: $kh-danger-text;
+    }
+}
+
+.kh-ethical-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: $kh-info-bg;
+    color: $kh-info-text;
+    border: 1px solid $kh-info-border;
+    border-radius: $kh-radius-pill;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+// Score Pill
+.kh-score-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    border-radius: $kh-radius-sm;
+    padding: 3px 8px;
+    font-size: 12px;
+
+    &.score-high {
+        background-color: $kh-success-bg;
+        color: $kh-success-text;
+        border: 1px solid $kh-success-border;
+    }
+    &.score-mid {
+        background-color: $kh-warning-bg;
+        color: $kh-warning-text;
+        border: 1px solid $kh-warning-border;
+    }
+    &.score-low {
+        background-color: $kh-danger-bg;
+        color: $kh-danger-text;
+        border: 1px solid $kh-danger-border;
+    }
+}
+
+// Filter Chips & Search Inputs
+.kh-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.kh-filter-chip {
+    background-color: $kh-warm-canvas;
+    color: $kh-dark-ink;
+    border: 1px solid $kh-border;
+    border-radius: $kh-radius-pill;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all $kh-transition-speed ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    &:hover {
+        border-color: $kh-deep-forest;
+        background-color: darken($kh-warm-canvas, 3%);
+    }
+
+    &.active {
+        background-color: $kh-deep-forest;
+        color: $kh-paper;
+        border-color: $kh-deep-forest;
+    }
+
+    .kh-chip-count {
+        font-size: 10px;
+        opacity: 0.8;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.kh-search-input {
+    padding: 6px 12px 6px 32px;
+    border: 1px solid $kh-border;
+    border-radius: $kh-radius-sm;
+    background-color: $kh-paper;
+    font-size: 13px;
+    color: $kh-dark-ink;
+    min-width: 210px;
+    transition: border-color $kh-transition-speed ease, box-shadow $kh-transition-speed ease;
+
+    &:focus {
+        outline: none;
+        border-color: $kh-deep-forest;
+        box-shadow: 0 0 0 2px rgba($kh-deep-forest, 0.12);
+    }
+}
+
+.kh-search-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+
+    .kh-search-icon {
+        position: absolute;
+        left: 10px;
+        color: $kh-secondary-text;
+        font-size: 12px;
+        pointer-events: none;
+    }
+}
+
+// Progress & Score Bars
+.kh-score-bar-track {
+    width: 100%;
+    height: 6px;
+    background-color: $kh-warm-canvas;
+    border-radius: 3px;
+    overflow: hidden;
+
+    .kh-score-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 400ms ease;
+
+        &.score-high { background-color: $kh-deep-forest; }
+        &.score-mid { background-color: $kh-muted-amber; }
+        &.score-low { background-color: $kh-soft-red; }
+    }
+}
+
+// Ethical AI Notice Strip (Compact)
+.kh-ethical-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background-color: $kh-warm-surface;
+    border: 1px solid $kh-border;
+    border-left: 3px solid $kh-deep-forest;
+    border-radius: $kh-radius-sm;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: $kh-dark-ink;
+}
+
+// Standard Odoo Form View Score Cards
+.kh-form-score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+
+    @media (max-width: 768px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .kh-form-score-card {
+        background-color: $kh-warm-surface;
+        border: 1px solid $kh-border;
+        border-radius: $kh-radius;
+        padding: 14px 16px;
+        text-align: center;
+
+        &.kh-form-score-primary {
+            background-color: $kh-success-bg;
+            border-color: $kh-success-border;
+        }
+
+        .kh-form-score-label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: $kh-secondary-text;
+            margin-bottom: 4px;
+        }
+
+        .kh-form-score-val {
+            font-family: $kh-font-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: $kh-deep-forest;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+    }
+}
+
+// Skeleton Loading Shimmer
+@keyframes kh-shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+
+.kh-skeleton {
+    background: linear-gradient(90deg, #ECEAE0 25%, #F4F2EA 50%, #ECEAE0 75%);
+    background-size: 800px 100%;
+    animation: kh-shimmer 1.4s infinite linear;
+    border-radius: $kh-radius-sm;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="skill_python" model="khdemni.hr.skill">
+        <field name="name">Python</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">python3, python 3, py, cpython</field>
+        <field name="description">Langage de programmation polyvalent, standard pour le backend et la data science.</field>
+    </record>
+
+    <record id="skill_postgresql" model="khdemni.hr.skill">
+        <field name="name">PostgreSQL</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">postgres, pgsql, psql, rdbms</field>
+        <field name="description">Système de gestion de base de données relationnelle avancé et open source.</field>
+    </record>
+
+    <record id="skill_docker" model="khdemni.hr.skill">
+        <field name="name">Docker</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">docker compose, containerization, conteneurisation</field>
+        <field name="description">Plateforme de conteneurisation d'applications et de microservices.</field>
+    </record>
+
+    <record id="skill_fastapi" model="khdemni.hr.skill">
+        <field name="name">FastAPI</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">fast api, api rest, pydantic, starlette</field>
+        <field name="description">Framework Python moderne et haute performance pour la conception d'APIs RESTful.</field>
+    </record>
+
+    <record id="skill_odoo" model="khdemni.hr.skill">
+        <field name="name">Odoo</field>
+        <field name="category">domain</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">odoo erp, openerp, odoo orm, qweb</field>
+        <field name="description">Progiciel de gestion intégré modulaire (ERP) et framework Python / XML / OWL.</field>
+    </record>
+
+    <record id="skill_react" model="khdemni.hr.skill">
+        <field name="name">React</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">react.js, reactjs, frontend react</field>
+        <field name="description">Bibliothèque JavaScript front-end pour interfaces utilisateur réactives.</field>
+    </record>
+
+    <record id="skill_vue" model="khdemni.hr.skill">
+        <field name="name">Vue.js</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">vue, vuejs, vue 3</field>
+        <field name="description">Framework JavaScript progressif pour le développement d'applications web interactives.</field>
+    </record>
+
+    <record id="skill_git" model="khdemni.hr.skill">
+        <field name="name">Git</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">github, gitlab, gestionnaire de versions</field>
+        <field name="description">Gestionnaire de code source décentralisé et flux de travail GitFlow.</field>
+    </record>
+
+    <record id="skill_linux" model="khdemni.hr.skill">
+        <field name="name">Linux</field>
+        <field name="category">technical</field>
+        <field name="skill_type">tool</field>
+        <field name="synonyms">ubuntu, debian, bash, gnu/linux</field>
+        <field name="description">Système d'exploitation et administration système en environnement serveur.</field>
+    </record>
+
+    <record id="skill_ml" model="khdemni.hr.skill">
+        <field name="name">Machine Learning</field>
+        <field name="category">technical</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">ml, intelligence artificielle, apprentissage automatique, scikit-learn</field>
+        <field name="description">Conception et entraînement de modèles prédictifs et d'intelligence artificielle.</field>
+    </record>
+
+    <record id="skill_project_mgmt" model="khdemni.hr.skill">
+        <field name="name">Project Management</field>
+        <field name="category">soft</field>
+        <field name="skill_type">method</field>
+        <field name="synonyms">gestion de projet, scrum, agile, sprint, kanban</field>
+        <field name="description">Pilotage et orchestration de projets selon les cycles agiles ou traditionnels.</field>
+    </record>
+
+    <record id="skill_communication" model="khdemni.hr.skill">
+        <field name="name">Communication</field>
+        <field name="category">soft</field>
+        <field name="skill_type">soft</field>
+        <field name="synonyms">aisance relationnelle, communication écrite, expression orale</field>
+        <field name="description">Capacité d'écoute, de transmission claire et d'argumentation bienveillante.</field>
+    </record>
+
+    <record id="skill_english" model="khdemni.hr.skill">
+        <field name="name">English</field>
+        <field name="category">language</field>
+        <field name="skill_type">hard</field>
+        <field name="synonyms">anglais, professional english, technical english</field>
+        <field name="description">Maîtrise de la langue anglaise en contexte professionnel et technique international.</field>
+    </record>
+</odoo>

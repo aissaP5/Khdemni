@@ -1,0 +1,372 @@
+// ==============================================================
+// KHDEMNI — Talent Overview Dashboard Styles
+// ==============================================================
+
+.kh-dashboard-container {
+    background-color: $kh-warm-canvas;
+    min-height: 100%;
+    padding: 24px;
+    font-family: $kh-font-sans;
+    color: $kh-dark-ink;
+
+    .kh-dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+        border-bottom: 1px solid $kh-border;
+        padding-bottom: 16px;
+        margin-bottom: 20px;
+
+        .kh-header-title {
+            h1 {
+                font-family: $kh-font-serif;
+                font-size: 28px;
+                color: $kh-deep-forest;
+                margin: 0;
+                letter-spacing: -0.02em;
+            }
+            p {
+                margin: 5px 0 0 0;
+                color: $kh-secondary-text;
+                font-size: 13px;
+            }
+        }
+
+        .kh-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+    }
+
+    .kh-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+
+        .kh-kpi-card {
+            background: $kh-paper;
+            border: 1px solid $kh-border;
+            border-radius: $kh-radius;
+            padding: 16px 18px;
+            box-shadow: $kh-shadow-subtle;
+            transition: transform $kh-transition-speed ease, box-shadow $kh-transition-speed ease, border-color $kh-transition-speed ease;
+
+            &.kh-kpi-clickable {
+                cursor: pointer;
+
+                &:hover {
+                    transform: translateY(-2px);
+                    box-shadow: $kh-shadow-hover;
+                    border-color: $kh-soft-olive;
+
+                    .kh-kpi-arrow {
+                        transform: translateX(3px);
+                        color: $kh-deep-forest;
+                    }
+                }
+            }
+
+            &.kh-kpi-attention {
+                border-color: $kh-warning-border;
+                background: linear-gradient(180deg, $kh-paper 0%, $kh-warning-bg 100%);
+
+                .kh-kpi-value {
+                    color: $kh-warning-text;
+                }
+            }
+
+            .kh-kpi-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 8px;
+            }
+
+            .kh-kpi-label {
+                font-size: 11.5px;
+                color: $kh-secondary-text;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                font-weight: 600;
+            }
+
+            .kh-kpi-icon-box {
+                width: 28px;
+                height: 28px;
+                border-radius: $kh-radius-sm;
+                background-color: $kh-info-bg;
+                color: $kh-deep-forest;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 13px;
+
+                &.kh-icon-attention {
+                    background-color: $kh-warning-bg;
+                    color: $kh-warning-text;
+                }
+            }
+
+            .kh-kpi-value {
+                font-family: $kh-font-serif;
+                font-size: 30px;
+                font-weight: 700;
+                color: $kh-deep-forest;
+                line-height: 1.1;
+            }
+
+            .kh-kpi-subtext {
+                font-size: 11.5px;
+                color: $kh-secondary-text;
+                margin-top: 6px;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+
+            .kh-kpi-arrow {
+                transition: transform $kh-transition-speed ease;
+                display: inline-block;
+            }
+        }
+    }
+
+    .kh-sections-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        @media (max-width: 992px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .kh-panel {
+        background: $kh-paper;
+        border: 1px solid $kh-border;
+        border-radius: $kh-radius;
+        padding: 18px 20px;
+        box-shadow: $kh-shadow-subtle;
+
+        .kh-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid $kh-border-subtle;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            gap: 12px;
+
+            &.kh-panel-header-wrap {
+                flex-wrap: wrap;
+            }
+
+            h3 {
+                font-family: $kh-font-serif;
+                font-size: 16px;
+                color: $kh-deep-forest;
+                margin: 0;
+            }
+
+            .kh-panel-hint {
+                font-size: 11.5px;
+                color: $kh-secondary-text;
+            }
+        }
+    }
+
+    // Pipeline funnel
+    .kh-funnel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        .kh-funnel-row {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            padding: 6px 8px;
+            border-radius: $kh-radius-sm;
+            transition: background-color $kh-transition-speed ease;
+
+            &.kh-funnel-clickable {
+                cursor: pointer;
+
+                &:hover {
+                    background-color: $kh-warm-canvas;
+
+                    .kh-funnel-bar {
+                        background-color: $kh-deep-forest;
+                    }
+                }
+            }
+
+            .kh-funnel-label {
+                width: 125px;
+                color: $kh-dark-ink;
+                font-weight: 500;
+                flex-shrink: 0;
+            }
+
+            .kh-funnel-bar-container {
+                flex-grow: 1;
+                background-color: $kh-warm-canvas;
+                height: 10px;
+                border-radius: 5px;
+                overflow: hidden;
+                margin: 0 12px;
+
+                .kh-funnel-bar {
+                    background-color: $kh-soft-olive;
+                    height: 100%;
+                    border-radius: 5px;
+                    transition: width 350ms ease, background-color $kh-transition-speed ease;
+                }
+            }
+
+            .kh-funnel-metrics {
+                display: flex;
+                align-items: baseline;
+                gap: 6px;
+                min-width: 68px;
+                justify-content: flex-end;
+            }
+
+            .kh-funnel-count {
+                font-weight: 700;
+                color: $kh-deep-forest;
+            }
+
+            .kh-funnel-share {
+                font-size: 11px;
+                color: $kh-secondary-text;
+                min-width: 28px;
+                text-align: right;
+            }
+        }
+    }
+
+    // Skills distribution list
+    .kh-skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .kh-skill-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: $kh-warm-canvas;
+            border: 1px solid $kh-border;
+            border-radius: $kh-radius-pill;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: $kh-dark-ink;
+            transition: all $kh-transition-speed ease;
+
+            &.kh-skill-clickable {
+                cursor: pointer;
+
+                &:hover {
+                    border-color: $kh-deep-forest;
+                    background-color: $kh-success-bg;
+                    transform: translateY(-1px);
+                }
+            }
+
+            .kh-skill-count {
+                background-color: $kh-deep-forest;
+                color: $kh-paper;
+                border-radius: $kh-radius-pill;
+                padding: 1px 6px;
+                font-size: 10px;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .kh-quick-tools {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid $kh-border-subtle;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .kh-quick-tools-label {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: $kh-secondary-text;
+            font-weight: 600;
+        }
+    }
+
+    .kh-empty-state {
+        text-align: center;
+        padding: 32px 16px;
+        color: $kh-secondary-text;
+
+        i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            opacity: 0.7;
+            display: block;
+        }
+    }
+
+    // Table of activities
+    .kh-dense-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+
+        th {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid $kh-border;
+            color: $kh-secondary-text;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        td {
+            padding: 11px 10px;
+            border-bottom: 1px solid $kh-border-subtle;
+            vertical-align: middle;
+        }
+
+        .kh-table-row-clickable {
+            cursor: pointer;
+            transition: background-color 140ms ease;
+
+            .kh-row-action {
+                font-size: 12px;
+                font-weight: 600;
+                color: $kh-deep-forest;
+                opacity: 0.7;
+                transition: opacity 140ms ease, transform 140ms ease;
+                display: inline-block;
+            }
+
+            &:hover {
+                td {
+                    background-color: $kh-warm-surface;
+                }
+                .kh-row-action {
+                    opacity: 1;
+                    transform: translateX(2px);
+                }
+            }
+        }
+    }
+}

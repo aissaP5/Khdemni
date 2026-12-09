@@ -1,0 +1,77 @@
+version: '3.8'
+
+name: khdemni_talent_intel
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: khdemni_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-khdemni_db}
+      POSTGRES_USER: ${POSTGRES_USER:-khdemni}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-khdemni_secure_pwd_2026}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - khdemni_pg_data:/var/lib/postgresql/data/pgdata
+    networks:
+      - khdemni_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-khdemni} -d ${POSTGRES_DB:-khdemni_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ai_service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    container_name: khdemni_ai_service
+    restart: unless-stopped
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-20b}
+      - LOG_LEVEL=${AI_LOG_LEVEL:-info}
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-15}
+    networks:
+      - khdemni_net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    image: odoo:18.0
+    container_name: khdemni_odoo_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ai_service:
+        condition: service_started
+    ports:
+      - "${ODOO_PORT:-8070}:8069"
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER:-khdemni}
+      - PASSWORD=${POSTGRES_PASSWORD:-khdemni_secure_pwd_2026}
+    volumes:
+      - khdemni_filestore:/var/lib/odoo
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./addons:/mnt/extra-addons
+    networks:
+      - khdemni_net
+
+networks:
+  khdemni_net:
+    driver: bridge
+
+volumes:
+  khdemni_pg_data:
+    name: khdemni_pg_data
+  khdemni_filestore:
+    name: khdemni_filestore

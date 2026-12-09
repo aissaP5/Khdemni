@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="training_docker_mastery" model="khdemni.hr.training">
+        <field name="name">Conteneurisation avancée avec Docker &amp; Docker Compose</field>
+        <field name="code">TRN-DOCKER-01</field>
+        <field name="provider">Institut Supérieur des Technologies &amp; IMSI</field>
+        <field name="skill_ids" eval="[(4, ref('skill_docker')), (4, ref('skill_linux'))]"/>
+        <field name="target_level">3</field>
+        <field name="duration_hours">24.0</field>
+        <field name="cost">35000.0</field>
+        <field name="url">https://academy.khdemni.local/courses/docker-pro</field>
+        <field name="description">Apprendre à conteneuriser des architectures microservices, gérer les réseaux multi-conteneurs et optimiser les Dockerfiles.</field>
+    </record>
+
+    <record id="training_fastapi_rest" model="khdemni.hr.training">
+        <field name="name">Conception d'APIs REST Haute Performance avec FastAPI &amp; Python</field>
+        <field name="code">TRN-FASTAPI-02</field>
+        <field name="provider">Académie KHDEMNI Pro</field>
+        <field name="skill_ids" eval="[(4, ref('skill_fastapi')), (4, ref('skill_python'))]"/>
+        <field name="target_level">4</field>
+        <field name="duration_hours">30.0</field>
+        <field name="cost">42000.0</field>
+        <field name="url">https://academy.khdemni.local/courses/fastapi-enterprise</field>
+        <field name="description">Création de services asynchrones, validation de données avec Pydantic, authentification OAuth2 et documentation Swagger interactive.</field>
+    </record>
+
+    <record id="training_postgresql_dba" model="khdemni.hr.training">
+        <field name="name">Optimisation et Administration de Bases de Données PostgreSQL</field>
+        <field name="code">TRN-PGSQL-03</field>
+        <field name="provider">Centre d'Excellence Systèmes &amp; Données</field>
+        <field name="skill_ids" eval="[(4, ref('skill_postgresql'))]"/>
+        <field name="target_level">3</field>
+        <field name="duration_hours">20.0</field>
+        <field name="cost">30000.0</field>
+        <field name="url">https://academy.khdemni.local/courses/postgresql-tuning</field>
+        <field name="description">Indexation avancée, analyse des plans d'exécution EXPLAIN, requêtes analytiques complexes et gestion de la concurrence ACID.</field>
+    </record>
+
+    <record id="training_odoo_technical" model="khdemni.hr.training">
+        <field name="name">Développement Avancé Odoo 18 : ORM, Vues OWL &amp; API</field>
+        <field name="code">TRN-ODOO-04</field>
+        <field name="provider">Partenaire Certifié Odoo</field>
+        <field name="skill_ids" eval="[(4, ref('skill_odoo')), (4, ref('skill_python'))]"/>
+        <field name="target_level">4</field>
+        <field name="duration_hours">40.0</field>
+        <field name="cost">60000.0</field>
+        <field name="url">https://academy.khdemni.local/courses/odoo-dev-mastery</field>
+        <field name="description">Création de modules natifs, héritage de modèles, développement de composants OWL pour le web client Odoo 18 et sécurité multi-sociétés.</field>
+    </record>
+
+    <record id="training_agile_management" model="khdemni.hr.training">
+        <field name="name">Gestion de Projet Agile &amp; Leadership d'Équipe (Scrum Master)</field>
+        <field name="code">TRN-AGILE-05</field>
+        <field name="provider">École de Management de Projet</field>
+        <field name="skill_ids" eval="[(4, ref('skill_project_mgmt')), (4, ref('skill_communication'))]"/>
+        <field name="target_level">3</field>
+        <field name="duration_hours">20.0</field>
+        <field name="cost">28000.0</field>
+        <field name="url">https://academy.khdemni.local/courses/scrum-leadership</field>
+        <field name="description">Animation des rituels Scrum (Sprint Planning, Daily, Retrospective), gestion du backlog produit et communication collaborative.</field>
+    </record>
+</odoo>

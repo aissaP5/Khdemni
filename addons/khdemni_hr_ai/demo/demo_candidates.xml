@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Candidat 1 : Senior Backend Python -->
+    <record id="cand_01" model="khdemni.hr.candidate">
+        <field name="name">Profil DEV-01 (Backend Senior)</field>
+        <field name="reference">CAND/2026/0001</field>
+        <field name="current_role">Ingénieur Logiciel Backend</field>
+        <field name="professional_summary">Développeur Python confirmé avec 5 ans d'expérience dans la création d'APIs microservices résilientes, bases PostgreSQL et conteneurisation Docker. Rigoureux sur la qualité du code et les tests.</field>
+        <field name="education">Master 2 Génie Logiciel / Diplôme d'Ingénieur</field>
+        <field name="experience_years">5.0</field>
+        <field name="languages">Français, Anglais, Arabe</field>
+        <field name="stage">verified</field>
+        <field name="cv_text">
+EXPÉRIENCE PROFESSIONNELLE :
+Ingénieur Backend chez TechSolutions (3 ans) : Conception de microservices RESTful sous FastAPI et Python. Modélisation de schémas PostgreSQL et requêtes optimisées. Conteneurisation sous Docker Compose et déploiement CI/CD.
+Développeur Python chez InnoData (2 ans) : Développement de services back-end sous Django et maintenance de pipelines de données.
+FORMATION :
+Diplôme d'Ingénieur en Informatique - Option Systèmes d'Information.
+COMPÉTENCES TECHNIQUES :
+Python, PostgreSQL, Docker, FastAPI, Git, Linux.
+        </field>
+        <field name="cv_extraction_message">Extraction certifiée (145 mots, 6 compétences confirmées)</field>
+    </record>
+
+    <record id="cand_01_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_01"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">5.0</field>
+        <field name="evidence">Architecture de 12 microservices en production.</field>
+    </record>
+    <record id="cand_01_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_01"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">4.0</field>
+        <field name="evidence">Optimisation de volumétries > 10 millions d'enregistrements.</field>
+    </record>
+    <record id="cand_01_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_01"/>
+        <field name="skill_id" ref="skill_docker"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+        <field name="evidence">Gestion de clusters locaux Docker et environnements de dev.</field>
+    </record>
+    <record id="cand_01_skill_4" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_01"/>
+        <field name="skill_id" ref="skill_fastapi"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+        <field name="evidence">Création de services asynchrones à forte charge.</field>
+    </record>
+    <record id="cand_01_skill_5" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_01"/>
+        <field name="skill_id" ref="skill_git"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">5.0</field>
+    </record>
+
+    <!-- Candidat 2 : Full Stack Vue/Python -->
+    <record id="cand_02" model="khdemni.hr.candidate">
+        <field name="name">Profil DEV-02 (Full Stack Web)</field>
+        <field name="reference">CAND/2026/0002</field>
+        <field name="current_role">Développeur Full Stack Web</field>
+        <field name="professional_summary">Développeur web avec 2.5 années d'expérience pratique sur Vue.js 3, JavaScript moderne et API Python. Passionné par l'UX/UI et le travail en équipe agile.</field>
+        <field name="education">Licence Professionnelle Web &amp; Mobilité</field>
+        <field name="experience_years">2.5</field>
+        <field name="languages">Français, Anglais</field>
+        <field name="stage">verified</field>
+        <field name="cv_text">
+Développeur Web chez Agence Digitale (2 ans) : Réalisation de tableaux de bord en Vue.js 3 et Tailwind CSS. Intégration d'API REST Python Flask. Versioning sous Git et cérémonies Scrum.
+        </field>
+    </record>
+
+    <record id="cand_02_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_02"/>
+        <field name="skill_id" ref="skill_vue"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">2.5</field>
+    </record>
+    <record id="cand_02_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_02"/>
+        <field name="skill_id" ref="skill_javascript"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+    <record id="cand_02_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_02"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">2.0</field>
+    </record>
+    <record id="cand_02_skill_4" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_02"/>
+        <field name="skill_id" ref="skill_teamwork"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+
+    <!-- Candidat 3 : Expert Odoo ERP -->
+    <record id="cand_03" model="khdemni.hr.candidate">
+        <field name="name">Profil ERP-01 (Consultant Odoo)</field>
+        <field name="reference">CAND/2026/0003</field>
+        <field name="current_role">Consultant Senior Progiciel Odoo</field>
+        <field name="professional_summary">Expert ERP certifié Odoo avec 6 ans d'expérience dans l'implémentation de modules sur-mesure (Ventes, Stocks, RH, Comptabilité). Excellente capacité d'animation et de recueil de besoins clients.</field>
+        <field name="education">Master Système d'Information &amp; Gestion d'Entreprise</field>
+        <field name="experience_years">6.0</field>
+        <field name="languages">Français, Anglais, Arabe</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_03_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_03"/>
+        <field name="skill_id" ref="skill_odoo"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">6.0</field>
+    </record>
+    <record id="cand_03_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_03"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">6.0</field>
+    </record>
+    <record id="cand_03_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_03"/>
+        <field name="skill_id" ref="skill_xml"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">5.0</field>
+    </record>
+    <record id="cand_03_skill_4" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_03"/>
+        <field name="skill_id" ref="skill_communication"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">6.0</field>
+    </record>
+    <record id="cand_03_skill_5" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_03"/>
+        <field name="skill_id" ref="skill_project_mgmt"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">4.0</field>
+    </record>
+
+    <!-- Candidat 4 : Backend sans Docker (Cas d'école pour formation recommandée) -->
+    <record id="cand_04" model="khdemni.hr.candidate">
+        <field name="name">Profil DEV-03 (Python sans Docker)</field>
+        <field name="reference">CAND/2026/0004</field>
+        <field name="current_role">Développeur d'Applications Python</field>
+        <field name="professional_summary">Développeur Python spécialisé dans le scripting, les bases PostgreSQL et Django. N'a pas encore manipulé la conteneurisation Docker en entreprise.</field>
+        <field name="education">Ingénieur d'État en Informatique</field>
+        <field name="experience_years">3.0</field>
+        <field name="languages">Français, Anglais</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_04_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_04"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+    <record id="cand_04_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_04"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">2.5</field>
+    </record>
+    <record id="cand_04_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_04"/>
+        <field name="skill_id" ref="skill_git"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+
+    <!-- Candidat 5 : Full Stack React / Java (Cas de compétences transférables) -->
+    <record id="cand_05" model="khdemni.hr.candidate">
+        <field name="name">Profil DEV-04 (React &amp; Java)</field>
+        <field name="reference">CAND/2026/0005</field>
+        <field name="current_role">Développeur Front React &amp; Services Java</field>
+        <field name="professional_summary">Développeur expérimenté sur React, JavaScript et Java Spring Boot. Familiarisé avec les principes des composants réactifs transférables vers Vue.js.</field>
+        <field name="education">Master Informatique</field>
+        <field name="experience_years">3.5</field>
+        <field name="languages">Français, Anglais</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_05_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_05"/>
+        <field name="skill_id" ref="skill_react"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.5</field>
+    </record>
+    <record id="cand_05_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_05"/>
+        <field name="skill_id" ref="skill_javascript"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">4.0</field>
+    </record>
+    <record id="cand_05_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_05"/>
+        <field name="skill_id" ref="skill_java"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+
+    <!-- Candidat 6 : Junior ERP Consultant -->
+    <record id="cand_06" model="khdemni.hr.candidate">
+        <field name="name">Profil ERP-02 (Junior Odoo)</field>
+        <field name="reference">CAND/2026/0006</field>
+        <field name="current_role">Consultant Junior Odoo</field>
+        <field name="professional_summary">Diplômé récent avec 1 an de stage et mission sur la configuration des modules Odoo 16 et la personnalisation de rapports QWeb.</field>
+        <field name="education">Licence MIAGE</field>
+        <field name="experience_years">1.0</field>
+        <field name="languages">Français, Arabe</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_06_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_06"/>
+        <field name="skill_id" ref="skill_odoo"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">1.0</field>
+    </record>
+    <record id="cand_06_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_06"/>
+        <field name="skill_id" ref="skill_xml"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">1.0</field>
+    </record>
+    <record id="cand_06_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_06"/>
+        <field name="skill_id" ref="skill_communication"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">1.5</field>
+    </record>
+
+    <!-- Candidat 7 : Data / IA Python -->
+    <record id="cand_07" model="khdemni.hr.candidate">
+        <field name="name">Profil DATA-01 (Machine Learning &amp; Python)</field>
+        <field name="reference">CAND/2026/0007</field>
+        <field name="current_role">Data Scientist &amp; Ingénieur IA</field>
+        <field name="professional_summary">Spécialiste de la modélisation prédictive sous Python (Pandas, Scikit-learn, PyTorch), traitement du langage naturel et calcul d'embeddings vectoriels.</field>
+        <field name="education">Doctorat / Ph.D en Intelligence Artificielle</field>
+        <field name="experience_years">4.0</field>
+        <field name="languages">Français, Anglais, Arabe</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_07_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_07"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">4.0</field>
+    </record>
+    <record id="cand_07_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_07"/>
+        <field name="skill_id" ref="skill_ml"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">4.0</field>
+    </record>
+    <record id="cand_07_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_07"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">3.0</field>
+    </record>
+
+    <!-- Candidat 8 : Jeune Diplômé Bac+5 -->
+    <record id="cand_08" model="khdemni.hr.candidate">
+        <field name="name">Profil JUNIOR-01 (Néo-diplômé Ingénieur)</field>
+        <field name="reference">CAND/2026/0008</field>
+        <field name="current_role">Élève Ingénieur en Stage de Fin d'Études</field>
+        <field name="professional_summary">Diplômé promo 2026, projet de fin d'études réalisé sur un outil de matching sémantique. Bonnes bases théoriques en Python, Git et Linux.</field>
+        <field name="education">Diplôme d'Ingénieur d'État en Informatique (Bac+5)</field>
+        <field name="experience_years">0.5</field>
+        <field name="languages">Français, Anglais, Arabe</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_08_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_08"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">0.5</field>
+    </record>
+    <record id="cand_08_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_08"/>
+        <field name="skill_id" ref="skill_git"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">1.0</field>
+    </record>
+    <record id="cand_08_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_08"/>
+        <field name="skill_id" ref="skill_linux"/>
+        <field name="proficiency_level">3</field>
+        <field name="years_of_experience">1.0</field>
+    </record>
+
+    <!-- Candidat 9 : Expert Cloud & FastAPI -->
+    <record id="cand_09" model="khdemni.hr.candidate">
+        <field name="name">Profil DEV-05 (Architecte Cloud &amp; Python)</field>
+        <field name="reference">CAND/2026/0009</field>
+        <field name="current_role">Architecte Technique &amp; Lead Backend</field>
+        <field name="professional_summary">7 ans d'expertise dans le développement d'architectures distribuées sous FastAPI, clusters Docker et bases PostgreSQL haute disponibilité.</field>
+        <field name="education">Master Recherche en Systèmes Distribués</field>
+        <field name="experience_years">7.0</field>
+        <field name="languages">Français, Anglais</field>
+        <field name="stage">verified</field>
+    </record>
+
+    <record id="cand_09_skill_1" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_09"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">7.0</field>
+    </record>
+    <record id="cand_09_skill_2" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_09"/>
+        <field name="skill_id" ref="skill_fastapi"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">4.0</field>
+    </record>
+    <record id="cand_09_skill_3" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_09"/>
+        <field name="skill_id" ref="skill_docker"/>
+        <field name="proficiency_level">5</field>
+        <field name="years_of_experience">5.0</field>
+    </record>
+    <record id="cand_09_skill_4" model="khdemni.hr.candidate.skill">
+        <field name="candidate_id" ref="cand_09"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="proficiency_level">4</field>
+        <field name="years_of_experience">6.0</field>
+    </record>
+
+    <!-- Candidat 10 : Profil en attente d'extraction CV (Nouveau) -->
+    <record id="cand_10" model="khdemni.hr.candidate">
+        <field name="name">Profil CAND-10 (En cours de qualification)</field>
+        <field name="reference">CAND/2026/0010</field>
+        <field name="current_role">Développeur Informatique</field>
+        <field name="professional_summary">Candidat ayant déposé son CV récemment. Profil en attente d'analyse et de confirmation des compétences par l'équipe recrutement.</field>
+        <field name="education">Bac+3 Informatique de Gestion</field>
+        <field name="experience_years">1.5</field>
+        <field name="languages">Français, Arabe</field>
+        <field name="stage">new</field>
+        <field name="cv_text">
+Curriculum Vitae :
+Expérience de 18 mois en entreprise sur le développement d'applications Python et la manipulation de bases SQL.
+Utilisation quotidienne de Git pour la livraison du code.
+        </field>
+        <field name="cv_extraction_message">CV importé — Cliquez sur 'Extraire les compétences' pour qualifier</field>
+    </record>
+</odoo>

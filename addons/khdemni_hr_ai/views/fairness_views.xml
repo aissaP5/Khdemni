@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_fairness_experiment_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.fairness.experiment.tree</field>
+        <field name="model">khdemni.hr.fairness.experiment</field>
+        <field name="arch" type="xml">
+            <list string="Campagnes d'Audit d'Équité">
+                <field name="name"/>
+                <field name="execution_date"/>
+                <field name="status" widget="badge" decoration-success="status == 'completed'" decoration-warning="status == 'running'" decoration-muted="status == 'draft'"/>
+                <field name="identity_invariance_rate" string="Invariance Identité (%)" widget="progressbar"/>
+                <field name="irrelevant_invariance_rate" string="Invariance Métadonnées (%)" widget="progressbar"/>
+                <field name="wording_resilience_rate" string="Résilience Sémantique (%)" widget="progressbar"/>
+                <field name="ranking_stability_rate" string="Stabilité Ranking (%)" widget="progressbar"/>
+                <field name="mean_score_delta" string="Écart moyen (%)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_fairness_experiment_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.fairness.experiment.form</field>
+        <field name="model">khdemni.hr.fairness.experiment</field>
+        <field name="arch" type="xml">
+            <form string="Audit d'Équité Algorithmique">
+                <header>
+                    <button name="action_run_experiment" string="Exécuter la campagne d'audit IA" type="object" class="btn-primary"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,running,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Campagne d'Audit Synthétique (IMSI-08)</span>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="experiment_type"/>
+                            <field name="execution_date"/>
+                        </group>
+                        <group>
+                            <field name="profiles_tested_count"/>
+                            <field name="pairs_tested_count"/>
+                        </group>
+                    </group>
+
+                    <div class="row my-3 text-center">
+                        <div class="col-md-3">
+                            <div class="card p-2 border-0 bg-light shadow-sm">
+                                <span class="text-muted small">Invariance Identité</span>
+                                <h2 class="font-weight-bold text-success mb-0"><field name="identity_invariance_rate"/>%</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-2 border-0 bg-light shadow-sm">
+                                <span class="text-muted small">Invariance Métadonnées</span>
+                                <h2 class="font-weight-bold text-success mb-0"><field name="irrelevant_invariance_rate"/>%</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-2 border-0 bg-light shadow-sm">
+                                <span class="text-muted small">Résilience Formulations</span>
+                                <h2 class="font-weight-bold text-primary mb-0"><field name="wording_resilience_rate"/>%</h2>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-2 border-0 bg-light shadow-sm">
+                                <span class="text-muted small">Stabilité Classement</span>
+                                <h2 class="font-weight-bold text-primary mb-0"><field name="ranking_stability_rate"/>%</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Cas de test synthétiques unitaires" name="test_cases">
+                            <field name="result_ids" readonly="1">
+                                <list decoration-success="is_compliant" decoration-danger="not is_compliant">
+                                    <field name="test_case_name"/>
+                                    <field name="experiment_type" widget="badge"/>
+                                    <field name="score_a" string="Score A"/>
+                                    <field name="score_b" string="Score B"/>
+                                    <field name="score_delta" string="Écart |Δ|"/>
+                                    <field name="is_compliant" widget="boolean_toggle"/>
+                                    <field name="observation"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conclusions d'Audit &amp; Limites" name="findings">
+                            <field name="summary_findings" placeholder="Conclusions de l'étude de biais et limites méthodologiques..."/>
+                        </page>
+                        <page string="Recommandations de Gouvernance Éthique" name="recommendations">
+                            <field name="recommendations" placeholder="Recommandations pour la commission de recrutement..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_khdemni_fairness_experiment" model="ir.actions.act_window">
+        <field name="name">Campagnes d'Audit d'Équité</field>
+        <field name="res_model">khdemni.hr.fairness.experiment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Lancez une campagne d'audit synthétique de biais algorithmique !
+            </p>
+        </field>
+    </record>
+</odoo>

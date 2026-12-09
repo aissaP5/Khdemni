@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_match_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.match.tree</field>
+        <field name="model">khdemni.hr.match</field>
+        <field name="arch" type="xml">
+            <list string="Évaluations d'Adéquation" default_order="overall_score desc">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="candidate_id"/>
+                <field name="overall_score" widget="progressbar" string="Score Global (%)"/>
+                <field name="skill_score" string="Compétences (%)"/>
+                <field name="semantic_score" string="Sémantique (%)"/>
+                <field name="experience_score" string="Expérience (%)"/>
+                <field name="hr_decision" widget="badge" decoration-warning="hr_decision in ('pending', 'review_needed')" decoration-primary="hr_decision == 'shortlisted'" decoration-success="hr_decision == 'hired'" decoration-danger="hr_decision == 'rejected'"/>
+                <field name="is_fallback" widget="boolean_toggle" string="Mode secours"/>
+                <field name="write_date" string="Date d'évaluation"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_match_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.match.form</field>
+        <field name="model">khdemni.hr.match</field>
+        <field name="arch" type="xml">
+            <form string="Rapport d'Adéquation IA &amp; Décision RH">
+                <header>
+                    <button name="action_recompute_match" string="Recalculer le matching" type="object" class="btn-secondary"/>
+                    <button name="action_recommend_training" string="Recommander des formations" type="object" class="btn-info"/>
+                    <button name="action_shortlist" string="Pré-sélectionner pour entretien" type="object" class="btn-primary" invisible="hr_decision == 'shortlisted'"/>
+                    <button name="action_request_review" string="Demander revue technique" type="object" class="btn-warning" invisible="hr_decision == 'review_needed'"/>
+                    <button name="action_hire" string="Valider la sélection" type="object" class="btn-success" invisible="hr_decision == 'hired'"/>
+                    <button name="action_reject" string="Écarter la candidature" type="object" class="btn-danger" invisible="hr_decision == 'rejected'"/>
+                    <field name="hr_decision" widget="statusbar" statusbar_visible="pending,shortlisted,review_needed,hired"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not is_fallback">
+                        <strong>Mode secours appliqué :</strong> <field name="fallback_reason"/>
+                    </div>
+                    <div class="kh-ethical-strip mb-3" role="alert">
+                        <span><i class="fa fa-shield me-2"/><strong>Aide à la décision :</strong> Score consultatif uniquement — la sélection finale appartient au recruteur.</span>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label"><field name="name"/></span>
+                        <h2>
+                            <field name="candidate_id" options="{'no_create': True}" class="oe_inline"/>
+                            <span class="mx-2 text-muted">→</span>
+                            <field name="job_id" options="{'no_create': True}" class="oe_inline"/>
+                        </h2>
+                    </div>
+
+                    <div class="kh-form-score-grid">
+                        <div class="kh-form-score-card kh-form-score-primary">
+                            <span class="kh-form-score-label">Score Global</span>
+                            <div class="kh-form-score-val"><field name="overall_score"/>%</div>
+                        </div>
+                        <div class="kh-form-score-card">
+                            <span class="kh-form-score-label">Compétences</span>
+                            <div class="kh-form-score-val"><field name="skill_score"/>%</div>
+                        </div>
+                        <div class="kh-form-score-card">
+                            <span class="kh-form-score-label">Sémantique</span>
+                            <div class="kh-form-score-val"><field name="semantic_score"/>%</div>
+                        </div>
+                        <div class="kh-form-score-card">
+                            <span class="kh-form-score-label">Expérience</span>
+                            <div class="kh-form-score-val"><field name="experience_score"/>%</div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Compétences" name="skills_breakdown">
+                            <field name="skill_detail_ids" readonly="1">
+                                <list decoration-success="status == 'matching'" decoration-info="status == 'related'" decoration-danger="status == 'missing'">
+                                    <field name="skill_name"/>
+                                    <field name="is_required" widget="boolean_toggle"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="candidate_level"/>
+                                    <field name="expected_level"/>
+                                    <field name="similarity_score" widget="progressbar"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Résumé IA" name="explainability">
+                            <group string="Synthèse explicable de l'analyse IA">
+                                <field name="factual_summary" nolabel="1"/>
+                            </group>
+                            <group string="Points d'attention pour l'entretien RH">
+                                <field name="hr_verification_notes" nolabel="1"/>
+                            </group>
+                            <group>
+                                <group string="Compétences validées">
+                                    <field name="matching_skills_text" nolabel="1"/>
+                                </group>
+                                <group string="Compétences proches / transférables">
+                                    <field name="related_skills_text" nolabel="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Compétences requises manquantes">
+                                    <field name="missing_required_text" nolabel="1"/>
+                                </group>
+                                <group string="Compétences souhaitées manquantes">
+                                    <field name="missing_preferred_text" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Décision &amp; Détails" name="audit">
+                            <group>
+                                <group string="Pondérations appliquées">
+                                    <field name="weight_skill"/>
+                                    <field name="weight_semantic"/>
+                                    <field name="weight_experience"/>
+                                    <field name="algorithm_version"/>
+                                </group>
+                                <group string="Décision souveraine du recruteur">
+                                    <field name="hr_decision"/>
+                                    <field name="decision_date"/>
+                                    <field name="hr_decision_notes" placeholder="Commentaire motivant la décision du recruteur..."/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_khdemni_match_search" model="ir.ui.view">
+        <field name="name">khdemni.hr.match.search</field>
+        <field name="model">khdemni.hr.match</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Évaluations">
+                <field name="job_id"/>
+                <field name="candidate_id"/>
+                <separator/>
+                <filter string="Forte compatibilité (> 75%)" name="high_score" domain="[('overall_score', '&gt;=', 75.0)]"/>
+                <filter string="En attente d'arbitrage RH" name="pending_hr" domain="[('hr_decision', 'in', ['pending', 'review_needed'])]"/>
+                <filter string="Pré-sélectionnés" name="shortlisted" domain="[('hr_decision', '=', 'shortlisted')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Poste" name="group_by_job" context="{'group_by': 'job_id'}"/>
+                    <filter string="Décision RH" name="group_by_decision" context="{'group_by': 'hr_decision'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_khdemni_match" model="ir.actions.act_window">
+        <field name="name">Évaluations d'Adéquation (Matching)</field>
+        <field name="res_model">khdemni.hr.match</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_khdemni_match_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Lancez une analyse d'adéquation entre un poste et vos candidats !
+            </p>
+        </field>
+    </record>
+</odoo>

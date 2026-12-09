@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_job_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.job.tree</field>
+        <field name="model">khdemni.hr.job</field>
+        <field name="arch" type="xml">
+            <list string="Fiches de Poste" decoration-muted="not active">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="department"/>
+                <field name="required_experience_years" string="Exp. requise (ans)"/>
+                <field name="employment_type"/>
+                <field name="candidate_count" string="Candidats évalués"/>
+                <field name="average_score" string="Score moyen (%)" widget="progressbar"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_job_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.job.form</field>
+        <field name="model">khdemni.hr.job</field>
+        <field name="arch" type="xml">
+            <form string="Fiche de Poste">
+                <header>
+                    <button name="action_run_matching" string="Analyser les candidats" type="object" class="btn-primary" invisible="not id"/>
+                    <button name="action_view_matches" string="Voir les résultats" type="object" class="btn-secondary" invisible="not id or match_count == 0"/>
+                </header>
+                <sheet>
+                    <field name="id" invisible="1"/>
+                    <field name="match_count" invisible="1"/>
+                    <div class="alert alert-info py-2 mb-3" role="alert" invisible="id">
+                        <strong>Étape 1 :</strong> Renseignez l'intitulé, la description et les compétences requises ci-dessous, puis cliquez sur l'icône de sauvegarde (nuage) avant de lancer l'analyse IA.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_matches" icon="fa-users">
+                            <field name="candidate_count" widget="statinfo" string="Candidats"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_matches" icon="fa-bar-chart">
+                            <field name="average_score" widget="statinfo" string="Score Moyen %"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Clôturé" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <span class="o_form_label"><field name="reference"/></span>
+                        <h1><field name="name" placeholder="ex: Ingénieur Logiciel Backend Python"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="department_id" options="{'no_open': True}"/>
+                            <field name="employment_type"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="required_experience_years"/>
+                            <field name="education_level"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Compétences requises" name="skills">
+                            <field name="skill_line_ids">
+                                <list editable="bottom">
+                                    <field name="skill_id" options="{'no_create': True}"/>
+                                    <field name="is_required" widget="boolean_toggle"/>
+                                    <field name="importance_weight"/>
+                                    <field name="expected_level"/>
+                                    <field name="notes" placeholder="Contexte spécifique..."/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Missions" name="responsibilities">
+                            <field name="responsibilities" placeholder="Détail des missions confiées au futur collaborateur..."/>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Présentation du poste, environnement de travail et contexte du recrutement..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_khdemni_job_search" model="ir.ui.view">
+        <field name="name">khdemni.hr.job.search</field>
+        <field name="model">khdemni.hr.job</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Postes">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="department"/>
+                <separator/>
+                <filter string="Postes Ouverts" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Postes Clôturés" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Département" name="group_by_dept" context="{'group_by': 'department'}"/>
+                    <filter string="Type de contrat" name="group_by_contract" context="{'group_by': 'employment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_khdemni_job" model="ir.actions.act_window">
+        <field name="name">Fiches de Poste &amp; Besoins</field>
+        <field name="res_model">khdemni.hr.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_khdemni_job_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Définissez une nouvelle fiche de poste avec ses compétences cibles !
+            </p>
+        </field>
+    </record>
+</odoo>

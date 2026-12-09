@@ -1,0 +1,209 @@
+// ==============================================================
+// KHDEMNI — Fairness Lab SCSS Styles
+// ==============================================================
+
+.kh-fairness-container {
+    background-color: $kh-warm-canvas;
+    min-height: 100%;
+    padding: 24px;
+    font-family: $kh-font-sans;
+    color: $kh-dark-ink;
+
+    .kh-fairness-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid $kh-border;
+        margin-bottom: 18px;
+
+        h1 {
+            font-family: $kh-font-serif;
+            color: $kh-deep-forest;
+            font-size: 26px;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        p {
+            margin: 5px 0 0 0;
+            color: $kh-secondary-text;
+            font-size: 13px;
+        }
+    }
+
+    .kh-verdict-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 14px 20px;
+        border-radius: $kh-radius;
+        border: 1px solid $kh-border;
+        margin-bottom: 20px;
+        box-shadow: $kh-shadow-subtle;
+
+        &.verdict-pass {
+            background-color: $kh-success-bg;
+            border-color: $kh-success-border;
+            .kh-verdict-icon {
+                color: $kh-deep-forest;
+            }
+        }
+
+        &.verdict-warn {
+            background-color: $kh-warning-bg;
+            border-color: $kh-warning-border;
+            .kh-verdict-icon {
+                color: $kh-warning-text;
+            }
+        }
+
+        .kh-verdict-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .kh-verdict-title {
+            font-family: $kh-font-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: $kh-deep-forest;
+        }
+
+        .kh-verdict-sub {
+            font-size: 12px;
+            color: $kh-secondary-text;
+            margin-top: 2px;
+        }
+
+        .kh-verdict-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+
+            .kh-verdict-stat {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+
+                .kh-stat-num {
+                    font-family: $kh-font-serif;
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: $kh-deep-forest;
+                    line-height: 1.1;
+                }
+
+                .kh-stat-lbl {
+                    font-size: 10.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.03em;
+                    color: $kh-secondary-text;
+                }
+            }
+        }
+    }
+
+    .kh-fairness-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+
+        @media (max-width: 992px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 576px) {
+            grid-template-columns: 1fr;
+        }
+
+        .kh-metric-card {
+            background: $kh-paper;
+            border: 1px solid $kh-border;
+            border-radius: $kh-radius;
+            padding: 16px 18px;
+            box-shadow: $kh-shadow-subtle;
+
+            .kh-metric-label {
+                font-size: 11px;
+                text-transform: uppercase;
+                color: $kh-secondary-text;
+                letter-spacing: 0.04em;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+
+            .kh-metric-value {
+                font-family: $kh-font-serif;
+                font-size: 28px;
+                font-weight: 700;
+                color: $kh-deep-forest;
+                line-height: 1.1;
+            }
+
+            .kh-metric-desc {
+                font-size: 11.5px;
+                color: $kh-secondary-text;
+                margin-top: 4px;
+            }
+        }
+    }
+
+    .kh-fairness-panel {
+        background-color: $kh-paper;
+        border: 1px solid $kh-border;
+        border-radius: $kh-radius;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        box-shadow: $kh-shadow-subtle;
+
+        h3 {
+            font-family: $kh-font-serif;
+            color: $kh-deep-forest;
+            font-size: 16px;
+            border-bottom: 1px solid $kh-border-subtle;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+    }
+
+    .kh-test-cases-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+
+        th {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid $kh-border;
+            color: $kh-secondary-text;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        td {
+            padding: 11px 10px;
+            border-bottom: 1px solid $kh-border-subtle;
+            vertical-align: top;
+        }
+
+        tbody tr:hover td {
+            background-color: $kh-warm-surface;
+        }
+    }
+
+    .kh-governance-box {
+        background-color: $kh-warm-surface;
+        border-left: 3px solid $kh-deep-forest;
+        padding: 12px 16px;
+        border-radius: 0 $kh-radius-sm $kh-radius-sm 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: $kh-dark-ink;
+    }
+}

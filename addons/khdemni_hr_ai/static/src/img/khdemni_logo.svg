@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60">
+    <rect width="240" height="60" rx="8" fill="#142D26"/>
+    <!-- Icon circle -->
+    <circle cx="32" cy="30" r="18" fill="none" stroke="#A6B98A" stroke-width="2.5"/>
+    <path d="M 24 30 L 30 36 L 40 24" fill="none" stroke="#D8E8A4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Wordmark -->
+    <text x="64" y="36" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#FFFFFF" letter-spacing="1">KHDEMNI</text>
+    <text x="64" y="48" font-family="-apple-system, sans-serif" font-size="8" font-weight="600" fill="#A6B98A" letter-spacing="2">TALENT INTELLIGENCE</text>
+</svg>

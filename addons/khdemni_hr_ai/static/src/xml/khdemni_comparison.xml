@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="khdemni_hr_ai.KhdemniComparison">
+        <div class="kh-comparison-container">
+            <!-- Header -->
+            <div class="kh-comparison-header">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h2>Comparer les candidats</h2>
+                        <span class="kh-ethical-pill">
+                            <i class="fa fa-user-check"/> Décision humaine souveraine
+                        </span>
+                    </div>
+                    <small class="text-muted">Évaluation côte à côte des profils analysés pour un poste</small>
+                </div>
+                <div class="kh-job-selector">
+                    <label for="job-select" class="kh-select-label">Poste</label>
+                    <select id="job-select" t-on-change="onJobChange">
+                        <t t-foreach="state.availableJobs" t-as="j" t-key="j.id">
+                            <option t-att-value="j.id" t-att-selected="j.id === state.selectedJobId">
+                                <t t-esc="j.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <label for="sort-select" class="kh-select-label ms-1">Trier par</label>
+                    <select id="sort-select" t-on-change="onSortChange" t-att-value="state.sortBy">
+                        <option value="overall_score">Score global</option>
+                        <option value="skill_score">Compétences</option>
+                        <option value="semantic_score">Sémantique</option>
+                        <option value="experience_score">Expérience</option>
+                    </select>
+                    <button class="btn-primary-kh" t-on-click="openMatchWizard">
+                        <i class="fa fa-bolt"/> Analyser ce poste
+                    </button>
+                </div>
+            </div>
+
+            <!-- Skeleton Loading -->
+            <t t-if="state.loading">
+                <div class="kh-skeleton mb-4" style="height: 64px; width: 100%;"/>
+                <div class="kh-comparison-grid">
+                    <div class="kh-candidate-column p-3" t-foreach="[1, 2, 3]" t-as="s" t-key="s">
+                        <div class="kh-skeleton mb-3" style="height: 54px; width: 100%;"/>
+                        <div class="kh-skeleton mb-3" style="height: 56px; width: 100%;"/>
+                        <div class="kh-skeleton mb-2" style="height: 45px; width: 100%;"/>
+                        <div class="kh-skeleton" style="height: 70px; width: 100%;"/>
+                    </div>
+                </div>
+            </t>
+
+            <t t-else="">
+                <!-- Target Job Summary Banner -->
+                <t t-if="state.selectedJob">
+                    <div class="kh-target-job-summary">
+                        <div class="kh-job-info">
+                            <div class="kh-job-title">
+                                <t t-esc="state.selectedJob.name"/>
+                                <span class="kh-job-ref"><t t-esc="state.selectedJob.reference"/></span>
+                            </div>
+                            <div class="kh-job-meta">Expérience souhaitée : <strong class="kh-tabular"><t t-esc="state.selectedJob.required_experience"/> ans</strong></div>
+                        </div>
+                        <div class="kh-job-skills-req">
+                            <span class="kh-req-label">Compétences requises :</span>
+                            <t t-foreach="state.selectedJob.required_skills" t-as="sk" t-key="sk">
+                                <span class="kh-badge-neutral"><t t-esc="sk"/></span>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Empty State (no analyzed candidates at all) -->
+                <t t-if="state.candidates.length === 0">
+                    <div class="text-center py-5 kh-card p-4">
+                        <i class="fa fa-user-times fa-2x text-muted mb-2"/>
+                        <p class="text-muted mb-3">Aucun candidat analysé pour ce poste. Cliquez sur <strong>Analyser ce poste</strong>.</p>
+                        <button class="btn-primary-kh" t-on-click="openMatchWizard">
+                            <i class="fa fa-bolt"/> Lancer le matching IA
+                        </button>
+                    </div>
+                </t>
+                <t t-else="">
+                    <!-- Quick Filter Toolbar -->
+                    <div class="kh-comparison-toolbar">
+                        <div class="kh-filter-bar">
+                            <div class="kh-search-wrapper">
+                                <i class="fa fa-search kh-search-icon"/>
+                                <input type="text"
+                                       class="kh-search-input"
+                                       placeholder="Filtrer par nom ou rôle..."
+                                       t-att-value="state.searchQuery"
+                                       t-on-input="onSearchInput"/>
+                            </div>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.filterMode === 'all' ? 'active' : ''}" t-on-click="() => this.setFilterMode('all')">
+                                Tous <span class="kh-chip-count">(<t t-esc="this.filterCounts.all"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.filterMode === 'high' ? 'active' : ''}" t-on-click="() => this.setFilterMode('high')">
+                                Top ≥ 75% <span class="kh-chip-count">(<t t-esc="this.filterCounts.high"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.filterMode === 'pending' ? 'active' : ''}" t-on-click="() => this.setFilterMode('pending')">
+                                À arbitrer <span class="kh-chip-count">(<t t-esc="this.filterCounts.pending"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.filterMode === 'shortlisted' ? 'active' : ''}" t-on-click="() => this.setFilterMode('shortlisted')">
+                                Pré-sélectionnés <span class="kh-chip-count">(<t t-esc="this.filterCounts.shortlisted"/>)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <t t-if="this.sortedCandidates.length === 0">
+                        <div class="text-center py-5 kh-card p-4">
+                            <i class="fa fa-filter fa-lg text-muted mb-2"/>
+                            <p class="text-muted mb-2">Aucun candidat ne correspond à ces filtres.</p>
+                            <button class="btn-secondary-kh btn-sm" t-on-click="resetFilters">
+                                Réinitialiser les filtres
+                            </button>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="kh-comparison-grid">
+                            <t t-foreach="this.sortedCandidates" t-as="c" t-key="c.id">
+                                <div t-attf-class="kh-candidate-column #{c.overall_score === this.topScore and this.topScore > 0 ? 'kh-top-candidate' : ''}">
+                                    <!-- Streamlined Candidate Header + Score Pill -->
+                                    <div class="kh-cand-header">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span class="kh-cand-ref"><t t-esc="c.reference"/></span>
+                                                    <span t-if="c.overall_score === this.topScore and this.topScore > 0" class="kh-top-badge">
+                                                        <i class="fa fa-star"/> Top profil
+                                                    </span>
+                                                </div>
+                                                <div class="kh-cand-name"><t t-esc="c.name"/></div>
+                                                <div class="kh-cand-role"><t t-esc="c.current_role"/> · <span class="kh-tabular"><t t-esc="c.experience_years"/> ans</span></div>
+                                            </div>
+                                            <div class="kh-header-score">
+                                                <span t-attf-class="kh-big-score-pill #{this.getScoreClass(c.overall_score)}">
+                                                    <t t-esc="c.overall_score"/>%
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Compact Sub-scores -->
+                                    <div class="kh-score-banner">
+                                        <div class="kh-sub-scores">
+                                            <div class="kh-sub-score-item">
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="kh-sub-label">Compétences</span>
+                                                    <span class="kh-sub-val kh-tabular"><t t-esc="c.skill_score"/>%</span>
+                                                </div>
+                                                <div class="kh-score-bar-track mt-1">
+                                                    <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(c.skill_score)}" t-attf-style="width: #{c.skill_score}%;"/>
+                                                </div>
+                                            </div>
+                                            <div class="kh-sub-score-item">
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="kh-sub-label">Sémantique</span>
+                                                    <span class="kh-sub-val kh-tabular"><t t-esc="c.semantic_score"/>%</span>
+                                                </div>
+                                                <div class="kh-score-bar-track mt-1">
+                                                    <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(c.semantic_score)}" t-attf-style="width: #{c.semantic_score}%;"/>
+                                                </div>
+                                            </div>
+                                            <div class="kh-sub-score-item">
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="kh-sub-label">Expérience</span>
+                                                    <span class="kh-sub-val kh-tabular"><t t-esc="c.experience_score"/>%</span>
+                                                </div>
+                                                <div class="kh-score-bar-track mt-1">
+                                                    <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(c.experience_score)}" t-attf-style="width: #{c.experience_score}%;"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Skills Breakdown -->
+                                    <div class="kh-cand-section">
+                                        <div class="kh-section-label">Points forts (<t t-esc="c.matching_skills.length"/>)</div>
+                                        <div class="kh-tags-wrapper">
+                                            <t t-if="c.matching_skills.length === 0">
+                                                <span class="text-muted small">Aucun point fort validé.</span>
+                                            </t>
+                                            <t t-foreach="c.matching_skills" t-as="ms" t-key="ms">
+                                                <span class="kh-badge-matching">✓ <t t-esc="ms"/></span>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <t t-if="c.related_skills and c.related_skills.length > 0">
+                                        <div class="kh-cand-section">
+                                            <div class="kh-section-label">Transférables (<t t-esc="c.related_skills.length"/>)</div>
+                                            <div class="kh-tags-wrapper">
+                                                <t t-foreach="c.related_skills" t-as="rs" t-key="rs">
+                                                    <span class="kh-badge-related">≈ <t t-esc="rs"/></span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                    <div class="kh-cand-section">
+                                        <div class="kh-section-label d-flex justify-content-between align-items-center">
+                                            <span>Manquantes (<t t-esc="c.missing_skills.length"/>)</span>
+                                            <button t-if="c.missing_skills.length > 0 and c.match_id"
+                                                    type="button"
+                                                    class="btn-ghost-kh btn-sm py-0 px-1"
+                                                    t-on-click="() => this.openTrainingRecommendations(c.match_id)"
+                                                    title="Voir les formations pour combler ces écarts">
+                                                <i class="fa fa-graduation-cap"/> Formations
+                                            </button>
+                                        </div>
+                                        <div class="kh-tags-wrapper">
+                                            <t t-if="c.missing_skills.length === 0">
+                                                <span class="kh-badge-matching"><i class="fa fa-check"/> Profil complet</span>
+                                            </t>
+                                            <t t-foreach="c.missing_skills" t-as="mis" t-key="mis">
+                                                <span class="kh-badge-missing">✗ <t t-esc="mis"/></span>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <div class="kh-cand-section kh-summary-section">
+                                        <div class="kh-section-label">Synthèse IA</div>
+                                        <p class="kh-summary-text mb-0"><t t-esc="c.factual_summary"/></p>
+                                    </div>
+
+                                    <!-- Quick HR Decision Actions -->
+                                    <t t-if="c.match_id">
+                                        <div class="kh-cand-actions">
+                                            <button type="button"
+                                                    class="btn-success-kh btn-sm flex-grow-1"
+                                                    t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'shortlisted'"
+                                                    t-on-click="() => this.takeDecision(c, 'action_shortlist', 'Candidat pré-sélectionné pour entretien.')">
+                                                <i class="fa fa-check"/> Pré-sélectionner
+                                            </button>
+                                            <button type="button"
+                                                    class="btn-secondary-kh btn-sm"
+                                                    t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'review_needed'"
+                                                    t-on-click="() => this.takeDecision(c, 'action_request_review', 'Revue technique demandée.')"
+                                                    title="Demander une revue technique">
+                                                <i class="fa fa-search"/>
+                                            </button>
+                                            <button type="button"
+                                                    class="btn-danger-kh btn-sm"
+                                                    t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'rejected'"
+                                                    t-on-click="() => this.takeDecision(c, 'action_reject', 'Candidature écartée.')"
+                                                    title="Écarter la candidature">
+                                                <i class="fa fa-times"/>
+                                            </button>
+                                        </div>
+                                    </t>
+
+                                    <div class="kh-cand-footer">
+                                        <span t-attf-class="kh-decision-pill #{this.getDecisionClass(c.hr_decision_code)}">
+                                            <t t-esc="c.hr_decision"/>
+                                        </span>
+                                        <div class="d-flex gap-1">
+                                            <button t-if="c.match_id" class="btn-ghost-kh btn-sm" t-on-click="() => this.openMatchForm(c.match_id)">
+                                                Détail
+                                            </button>
+                                            <button class="btn-secondary-kh btn-sm" t-on-click="() => this.openCandidateForm(c.id)">
+                                                Fiche →
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </t>
+</templates>

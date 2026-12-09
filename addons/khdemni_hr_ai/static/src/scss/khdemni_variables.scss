@@ -1,0 +1,55 @@
+// ==============================================================
+// KHDEMNI — Design Tokens & Color Palette (Warm Minimalism)
+// ==============================================================
+
+// Core Brand & Surfaces
+$kh-deep-forest: #142D26;
+$kh-deep-forest-hover: #1D3F35;
+$kh-dark-ink: #19231F;
+$kh-warm-canvas: #F4F2EA;
+$kh-warm-surface: #FAF9F5;
+$kh-paper: #FFFFFF;
+
+// Accents
+$kh-soft-olive: #A6B98A;
+$kh-citrus-accent: #D8E8A4;
+$kh-muted-amber: #D5A36D;
+$kh-soft-red: #C96C61;
+
+// Borders & Text
+$kh-border: #E5E3D9;
+$kh-border-subtle: #EEEDE5;
+$kh-secondary-text: #6E756B;
+
+// Semantic Status Tokens (Cohesive with Warm Minimalism)
+$kh-success-bg: #EBF3E8;
+$kh-success-border: #B7CCA0;
+$kh-success-text: #142D26;
+
+$kh-warning-bg: #FEF6EB;
+$kh-warning-border: #F2D0A4;
+$kh-warning-text: #8F5B1E;
+
+$kh-danger-bg: #FDF2F1;
+$kh-danger-border: #F5C6C2;
+$kh-danger-text: #A8443A;
+
+$kh-info-bg: #EEF3F1;
+$kh-info-border: #C5D6CF;
+$kh-info-text: #1D4339;
+
+$kh-neutral-bg: #F3F2EC;
+$kh-neutral-border: #DFDDD2;
+$kh-neutral-text: #4B524A;
+
+// Typography
+$kh-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$kh-font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+
+// Radii, Transitions & Elevation
+$kh-transition-speed: 180ms;
+$kh-radius: 8px;
+$kh-radius-sm: 6px;
+$kh-radius-pill: 999px;
+$kh-shadow-subtle: 0 1px 2px rgba(25, 35, 31, 0.04), 0 1px 3px rgba(25, 35, 31, 0.03);
+$kh-shadow-hover: 0 6px 14px -3px rgba(20, 45, 38, 0.08), 0 2px 6px -2px rgba(20, 45, 38, 0.04);

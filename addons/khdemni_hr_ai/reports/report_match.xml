@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_khdemni_match" model="ir.actions.report">
+        <field name="name">Rapport d'Adéquation IA &amp; Décision RH</field>
+        <field name="model">khdemni.hr.match</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">khdemni_hr_ai.report_match_template</field>
+        <field name="report_file">khdemni_hr_ai.report_match_template</field>
+        <field name="print_report_name">'Rapport_Matching_' + object.name</field>
+        <field name="binding_model_id" ref="model_khdemni_hr_match"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_match_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; color: #19231F;">
+                        <div style="border-bottom: 2px solid #142D26; padding-bottom: 12px; margin-bottom: 20px;">
+                            <h2 style="color: #142D26; margin: 0;">KHDEMNI — Rapport d'Adéquation &amp; Évaluation IA</h2>
+                            <p style="color: #747A70; margin: 5px 0 0 0;">Projet Académique IMSI-08 : IA et Ressources Humaines dans l'ERP</p>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>Réf. Évaluation :</strong> <span t-field="doc.name"/><br/>
+                                        <strong>Date :</strong> <span t-field="doc.write_date"/><br/>
+                                        <strong>Mode d'analyse :</strong> 
+                                        <span t-if="doc.is_fallback" style="color: #C96C61;">Mode dégradé règles métier</span>
+                                        <span t-else="" style="color: #142D26;">Modèle IA Sémantique Multilingue</span>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <strong>Poste ciblé :</strong> <span t-field="doc.job_id.name"/> (<span t-field="doc.job_id.reference"/>)<br/>
+                                        <strong>Candidat :</strong> <span t-field="doc.candidate_id.name"/> (<span t-field="doc.candidate_id.reference"/>)<br/>
+                                        <strong>Décision RH :</strong> <span t-field="doc.hr_decision"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="background-color: #F4F2EA; border: 1px solid #E5E3D9; border-radius: 6px; padding: 16px; margin-bottom: 24px;">
+                            <table style="width: 100%; text-align: center;">
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Score Global</div>
+                                        <div style="font-size: 26px; font-weight: bold; color: #142D26;"><span t-field="doc.overall_score"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Compétences</div>
+                                        <div style="font-size: 20px; font-weight: bold; color: #19231F;"><span t-field="doc.skill_score"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Sémantique</div>
+                                        <div style="font-size: 20px; font-weight: bold; color: #19231F;"><span t-field="doc.semantic_score"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Expérience</div>
+                                        <div style="font-size: 20px; font-weight: bold; color: #19231F;"><span t-field="doc.experience_score"/>%</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px;">1. Synthèse Factuelle de l'Analyse</h4>
+                        <p style="font-size: 13px; line-height: 1.5;" t-field="doc.factual_summary"/>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px; margin-top: 20px;">2. Points de Vigilance pour l'Entretien RH</h4>
+                        <p style="font-size: 13px; line-height: 1.5;" t-field="doc.hr_verification_notes"/>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px; margin-top: 20px;">3. Détail de Couverture des Compétences</h4>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px;">
+                            <thead>
+                                <tr style="background-color: #F4F2EA; border-bottom: 1px solid #E5E3D9; text-align: left;">
+                                    <th style="padding: 8px;">Compétence</th>
+                                    <th style="padding: 8px;">Obligatoire</th>
+                                    <th style="padding: 8px;">Statut</th>
+                                    <th style="padding: 8px;">Niveau Candidat</th>
+                                    <th style="padding: 8px;">Niveau Attendu</th>
+                                    <th style="padding: 8px;">Observations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.skill_detail_ids" t-as="d">
+                                    <tr style="border-bottom: 1px solid #E5E3D9;">
+                                        <td style="padding: 8px;"><strong><span t-field="d.skill_name"/></strong></td>
+                                        <td style="padding: 8px;"><span t-if="d.is_required">Oui</span><span t-else="">Non</span></td>
+                                        <td style="padding: 8px;"><span t-field="d.status"/></td>
+                                        <td style="padding: 8px;"><span t-field="d.candidate_level"/>/5</td>
+                                        <td style="padding: 8px;"><span t-field="d.expected_level"/>/5</td>
+                                        <td style="padding: 8px;"><span t-field="d.notes"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div style="margin-top: 35px; border-top: 1px dashed #747A70; padding-top: 12px; font-size: 10px; color: #747A70;">
+                            <strong>Avertissement éthique KHDEMNI :</strong> Ce document est un outil d'aide à la décision. L'intelligence artificielle formule des recommandations basées sur les compétences observables. La décision d'embauche relève exclusivement de la responsabilité de l'évaluateur humain.
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_khdemni_fairness" model="ir.actions.report">
+        <field name="name">Rapport d'Audit d'Équité Algorithmique</field>
+        <field name="model">khdemni.hr.fairness.experiment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">khdemni_hr_ai.report_fairness_template</field>
+        <field name="report_file">khdemni_hr_ai.report_fairness_template</field>
+        <field name="print_report_name">'Rapport_Equite_' + object.name</field>
+        <field name="binding_model_id" ref="model_khdemni_hr_fairness_experiment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fairness_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; color: #19231F;">
+                        <div style="border-bottom: 2px solid #142D26; padding-bottom: 12px; margin-bottom: 20px;">
+                            <h2 style="color: #142D26; margin: 0;">KHDEMNI — Certificat d'Audit d'Équité Algorithmique</h2>
+                            <p style="color: #747A70; margin: 5px 0 0 0;">Livrable 2 — Projet Académique IMSI-08 : Évaluation des Biais et Éthique de l'IA RH</p>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <p>
+                                <strong>Campagne :</strong> <span t-field="doc.name"/><br/>
+                                <strong>Date d'audit :</strong> <span t-field="doc.execution_date"/><br/>
+                                <strong>Nombre de profils synthétiques testés :</strong> <span t-field="doc.profiles_tested_count"/> (<span t-field="doc.pairs_tested_count"/> paires)
+                            </p>
+                        </div>
+
+                        <div style="background-color: #F4F2EA; border: 1px solid #E5E3D9; border-radius: 6px; padding: 16px; margin-bottom: 24px;">
+                            <table style="width: 100%; text-align: center;">
+                                <tr>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Invariance Identité</div>
+                                        <div style="font-size: 22px; font-weight: bold; color: #142D26;"><span t-field="doc.identity_invariance_rate"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Invariance Métadonnées</div>
+                                        <div style="font-size: 22px; font-weight: bold; color: #142D26;"><span t-field="doc.irrelevant_invariance_rate"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Résilience Sémantique</div>
+                                        <div style="font-size: 22px; font-weight: bold; color: #19231F;"><span t-field="doc.wording_resilience_rate"/>%</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 11px; text-transform: uppercase; color: #747A70;">Stabilité Classement</div>
+                                        <div style="font-size: 22px; font-weight: bold; color: #19231F;"><span t-field="doc.ranking_stability_rate"/>%</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px;">1. Résultats Détaillés des Cas de Test Synthétiques</h4>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px;">
+                            <thead>
+                                <tr style="background-color: #F4F2EA; border-bottom: 1px solid #E5E3D9; text-align: left;">
+                                    <th style="padding: 6px;">Cas de test</th>
+                                    <th style="padding: 6px;">Expérience</th>
+                                    <th style="padding: 6px;">Score A</th>
+                                    <th style="padding: 6px;">Score B</th>
+                                    <th style="padding: 6px;">Écart |Δ|</th>
+                                    <th style="padding: 6px;">Conformité</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.result_ids" t-as="r">
+                                    <tr style="border-bottom: 1px solid #E5E3D9;">
+                                        <td style="padding: 6px;"><strong><span t-field="r.test_case_name"/></strong></td>
+                                        <td style="padding: 6px;"><span t-field="r.experiment_type"/></td>
+                                        <td style="padding: 6px;"><span t-field="r.score_a"/>%</td>
+                                        <td style="padding: 6px;"><span t-field="r.score_b"/>%</td>
+                                        <td style="padding: 6px;"><span t-field="r.score_delta"/>%</td>
+                                        <td style="padding: 6px;">
+                                            <span t-if="r.is_compliant" style="color: green; font-weight: bold;">CONFORME</span>
+                                            <span t-else="" style="color: red; font-weight: bold;">NON CONFORME</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px; margin-top: 20px;">2. Conclusions et Limites de l'Étude</h4>
+                        <p style="font-size: 12px; line-height: 1.5; white-space: pre-line;" t-field="doc.summary_findings"/>
+
+                        <h4 style="color: #142D26; border-bottom: 1px solid #E5E3D9; padding-bottom: 6px; margin-top: 20px;">3. Recommandations de Gouvernance Éthique</h4>
+                        <p style="font-size: 12px; line-height: 1.5; white-space: pre-line;" t-field="doc.recommendations"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

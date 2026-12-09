@@ -1,0 +1,286 @@
+// ==============================================================
+// KHDEMNI — Side-by-Side Candidate Comparison Styles
+// ==============================================================
+
+.kh-comparison-container {
+    background-color: $kh-warm-canvas;
+    min-height: 100%;
+    padding: 24px;
+    font-family: $kh-font-sans;
+    color: $kh-dark-ink;
+
+    .kh-comparison-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid $kh-border;
+
+        h2 {
+            font-family: $kh-font-serif;
+            color: $kh-deep-forest;
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: -0.02em;
+        }
+
+        .kh-job-selector {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+
+            .kh-select-label {
+                font-size: 12px;
+                font-weight: 600;
+                color: $kh-secondary-text;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+
+            select {
+                padding: 7px 12px;
+                border-radius: $kh-radius-sm;
+                border: 1px solid $kh-border;
+                background-color: $kh-paper;
+                font-size: 13px;
+                color: $kh-dark-ink;
+                cursor: pointer;
+
+                &:focus {
+                    outline: none;
+                    border-color: $kh-deep-forest;
+                    box-shadow: 0 0 0 2px rgba($kh-deep-forest, 0.12);
+                }
+            }
+        }
+    }
+
+    .kh-target-job-summary {
+        background-color: $kh-paper;
+        border: 1px solid $kh-border;
+        border-radius: $kh-radius;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: $kh-shadow-subtle;
+
+        .kh-job-info {
+            .kh-job-title {
+                font-weight: 600;
+                color: $kh-deep-forest;
+                font-size: 15px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .kh-job-ref {
+                font-size: 11px;
+                color: $kh-secondary-text;
+                background-color: $kh-warm-canvas;
+                padding: 2px 7px;
+                border-radius: $kh-radius-sm;
+                border: 1px solid $kh-border;
+                font-weight: 500;
+            }
+            .kh-job-meta {
+                font-size: 12px;
+                color: $kh-secondary-text;
+                margin-top: 3px;
+            }
+        }
+
+        .kh-job-skills-req {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+
+            .kh-req-label {
+                font-size: 11.5px;
+                color: $kh-secondary-text;
+                font-weight: 500;
+            }
+        }
+    }
+
+    .kh-comparison-toolbar {
+        margin-bottom: 16px;
+    }
+
+    .kh-comparison-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+        gap: 18px;
+
+        .kh-candidate-column {
+            background-color: $kh-paper;
+            border: 1px solid $kh-border;
+            border-radius: $kh-radius;
+            box-shadow: $kh-shadow-subtle;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow $kh-transition-speed ease, border-color $kh-transition-speed ease, transform $kh-transition-speed ease;
+
+            &:hover {
+                box-shadow: $kh-shadow-hover;
+            }
+
+            &.kh-top-candidate {
+                border-color: $kh-soft-olive;
+                box-shadow: 0 6px 16px rgba(20, 45, 38, 0.08);
+            }
+
+            .kh-cand-header {
+                padding: 14px 16px;
+                border-bottom: 1px solid $kh-border;
+                background-color: $kh-warm-surface;
+                border-top-left-radius: $kh-radius;
+                border-top-right-radius: $kh-radius;
+
+                .kh-cand-ref {
+                    font-size: 11px;
+                    color: $kh-secondary-text;
+                    text-transform: uppercase;
+                    font-weight: 500;
+                }
+
+                .kh-top-badge {
+                    background-color: $kh-citrus-accent;
+                    color: $kh-deep-forest;
+                    border: 1px solid $kh-soft-olive;
+                    border-radius: $kh-radius-pill;
+                    padding: 2px 8px;
+                    font-size: 10px;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+
+                .kh-cand-name {
+                    font-family: $kh-font-serif;
+                    font-size: 17px;
+                    font-weight: 600;
+                    color: $kh-deep-forest;
+                    margin: 4px 0 2px;
+                }
+                .kh-cand-role {
+                    font-size: 12px;
+                    color: $kh-secondary-text;
+                }
+
+                .kh-big-score-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-family: $kh-font-serif;
+                    font-variant-numeric: tabular-nums;
+                    font-size: 20px;
+                    font-weight: 700;
+                    padding: 6px 12px;
+                    border-radius: $kh-radius-sm;
+
+                    &.score-high {
+                        background-color: $kh-success-bg;
+                        color: $kh-success-text;
+                        border: 1px solid $kh-success-border;
+                    }
+                    &.score-mid {
+                        background-color: $kh-warning-bg;
+                        color: $kh-warning-text;
+                        border: 1px solid $kh-warning-border;
+                    }
+                    &.score-low {
+                        background-color: $kh-danger-bg;
+                        color: $kh-danger-text;
+                        border: 1px solid $kh-danger-border;
+                    }
+                }
+            }
+
+            .kh-score-banner {
+                padding: 10px 16px;
+                border-bottom: 1px solid $kh-border-subtle;
+
+                .kh-sub-scores {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 10px;
+                    font-size: 11px;
+
+                    .kh-sub-score-item {
+                        display: flex;
+                        flex-direction: column;
+
+                        .kh-sub-label {
+                            color: $kh-secondary-text;
+                            font-size: 10.5px;
+                        }
+                        .kh-sub-val {
+                            font-weight: 700;
+                            color: $kh-dark-ink;
+                        }
+                    }
+                }
+            }
+
+            .kh-cand-section {
+                padding: 10px 16px;
+                border-bottom: 1px solid $kh-border-subtle;
+
+                .kh-section-label {
+                    font-size: 10.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.03em;
+                    color: $kh-secondary-text;
+                    font-weight: 600;
+                    margin-bottom: 6px;
+                }
+
+                .kh-tags-wrapper {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 5px;
+                }
+
+                .kh-summary-text {
+                    font-size: 12px;
+                    line-height: 1.45;
+                    color: $kh-dark-ink;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 4;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .kh-cand-actions {
+                padding: 10px 16px;
+                display: flex;
+                gap: 6px;
+                border-bottom: 1px solid $kh-border-subtle;
+                background-color: $kh-warm-surface;
+                margin-top: auto;
+            }
+
+            .kh-cand-footer {
+                padding: 10px 16px;
+                background-color: $kh-warm-surface;
+                border-bottom-left-radius: $kh-radius;
+                border-bottom-right-radius: $kh-radius;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+    }
+}

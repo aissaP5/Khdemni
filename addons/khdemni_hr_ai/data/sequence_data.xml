@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Sequence Poste -->
+    <record id="seq_khdemni_job" model="ir.sequence">
+        <field name="name">Séquence Fiche de Poste KHDEMNI</field>
+        <field name="code">khdemni.hr.job</field>
+        <field name="prefix">JOB/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Sequence Candidat -->
+    <record id="seq_khdemni_candidate" model="ir.sequence">
+        <field name="name">Séquence Matricule Candidat KHDEMNI</field>
+        <field name="code">khdemni.hr.candidate</field>
+        <field name="prefix">CAND/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Sequence Évaluation / Matching -->
+    <record id="seq_khdemni_match" model="ir.sequence">
+        <field name="name">Séquence Évaluation Matching KHDEMNI</field>
+        <field name="code">khdemni.hr.match</field>
+        <field name="prefix">EVAL/%(range_year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

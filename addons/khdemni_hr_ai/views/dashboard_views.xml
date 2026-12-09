@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action Client OWL : Tableau de bord principal -->
+    <record id="action_khdemni_dashboard" model="ir.actions.client">
+        <field name="name">Tableau de bord</field>
+        <field name="tag">khdemni.dashboard</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Action Client OWL : Comparateur de profils côte à côte -->
+    <record id="action_khdemni_comparison" model="ir.actions.client">
+        <field name="name">Comparer les candidats</field>
+        <field name="tag">khdemni.comparison</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Action Client OWL : Laboratoire d'Équité Algorithmique -->
+    <record id="action_khdemni_fairness_lab" model="ir.actions.client">
+        <field name="name">Fairness Lab</field>
+        <field name="tag">khdemni.fairness_lab</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

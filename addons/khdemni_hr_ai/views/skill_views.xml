@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_skill_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.skill.tree</field>
+        <field name="model">khdemni.hr.skill</field>
+        <field name="arch" type="xml">
+            <list string="Référentiel de Compétences" decoration-muted="not active">
+                <field name="name"/>
+                <field name="category" widget="badge" decoration-info="category == 'technical'" decoration-success="category == 'domain'" decoration-warning="category == 'soft'"/>
+                <field name="skill_type"/>
+                <field name="synonyms"/>
+                <field name="job_count"/>
+                <field name="candidate_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_skill_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.skill.form</field>
+        <field name="model">khdemni.hr.skill</field>
+        <field name="arch" type="xml">
+            <form string="Compétence">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Intitulé de la compétence"/>
+                        <h1><field name="name" placeholder="ex: Python, Docker, Communication..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="skill_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="synonyms" placeholder="mots-clés alternatifs séparés par des virgules"/>
+                            <field name="job_count"/>
+                            <field name="candidate_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description &amp; Périmètre">
+                            <field name="description" placeholder="Définition de la compétence, périmètre d'application..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_khdemni_skill_search" model="ir.ui.view">
+        <field name="name">khdemni.hr.skill.search</field>
+        <field name="model">khdemni.hr.skill</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Compétences">
+                <field name="name"/>
+                <field name="synonyms"/>
+                <separator/>
+                <filter string="Techniques" name="technical" domain="[('category', '=', 'technical')]"/>
+                <filter string="Métier / ERP" name="domain" domain="[('category', '=', 'domain')]"/>
+                <filter string="Comportementales" name="soft" domain="[('category', '=', 'soft')]"/>
+                <filter string="Langues" name="language" domain="[('category', '=', 'language')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Catégorie" name="group_by_category" context="{'group_by': 'category'}"/>
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'skill_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_khdemni_skill" model="ir.actions.act_window">
+        <field name="name">Référentiel de Compétences</field>
+        <field name="res_model">khdemni.hr.skill</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_khdemni_skill_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez une nouvelle compétence dans le référentiel KHDEMNI !
+            </p>
+        </field>
+    </record>
+</odoo>

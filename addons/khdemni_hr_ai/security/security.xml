@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_khdemni_talent" model="ir.module.category">
+        <field name="name">KHDEMNI — Intelligence des Talents</field>
+        <field name="description">Gestion des habilitations pour le recrutement assisté par IA et l'audit d'équité</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="group_khdemni_user" model="res.groups">
+        <field name="name">Spécialiste Recrutement / Évaluateur RH</field>
+        <field name="category_id" ref="module_category_khdemni_talent"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_khdemni_manager" model="res.groups">
+        <field name="name">Responsable RH / Auditeur d'Équité IA</field>
+        <field name="category_id" ref="module_category_khdemni_talent"/>
+        <field name="implied_ids" eval="[(4, ref('group_khdemni_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="khdemni_hr_ai.KhdemniDashboard">
+        <div class="kh-dashboard-container">
+            <!-- Streamlined Header -->
+            <div class="kh-dashboard-header">
+                <div class="kh-header-title">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h1>Tableau de bord</h1>
+                        <span class="kh-ethical-pill" title="Aucune décision automatisée — l'IA sert uniquement d'aide à l'évaluation humaine">
+                            <i class="fa fa-shield"/> IA consultative · Décision humaine
+                        </span>
+                    </div>
+                    <p>
+                        Vue d'ensemble du recrutement et des analyses d'adéquation
+                        <t t-if="state.lastUpdated">
+                            <span class="ms-2 kh-tabular">· Mis à jour à <t t-esc="state.lastUpdated"/></span>
+                        </t>
+                    </p>
+                </div>
+                <div class="kh-header-actions">
+                    <button class="btn-secondary-kh" t-on-click="() => this.loadStats()" t-att-disabled="state.loading" title="Rafraîchir les données">
+                        <i t-attf-class="fa fa-refresh #{state.loading ? 'fa-spin' : ''}"/>
+                    </button>
+                    <button class="btn-secondary-kh" t-on-click="openNewCandidate" title="Ajouter un nouveau candidat">
+                        <i class="fa fa-user-plus"/> Candidat
+                    </button>
+                    <button class="btn-secondary-kh" t-on-click="openNewJob" title="Créer une fiche de poste">
+                        <i class="fa fa-plus-square-o"/> Poste
+                    </button>
+                    <button class="btn-secondary-kh" t-on-click="openComparison">
+                        <i class="fa fa-columns"/> Comparer
+                    </button>
+                    <button class="btn-primary-kh" t-on-click="openMatchWizard">
+                        <i class="fa fa-bolt"/> Nouvelle analyse
+                    </button>
+                </div>
+            </div>
+
+            <!-- Skeleton Loading State -->
+            <t t-if="state.loading">
+                <div class="kh-kpi-grid">
+                    <div class="kh-kpi-card" t-foreach="[1, 2, 3, 4, 5]" t-as="s" t-key="s">
+                        <div class="kh-skeleton mb-2" style="height: 12px; width: 60%;"/>
+                        <div class="kh-skeleton mb-2" style="height: 32px; width: 45%;"/>
+                        <div class="kh-skeleton" style="height: 10px; width: 75%;"/>
+                    </div>
+                </div>
+                <div class="kh-sections-grid">
+                    <div class="kh-panel">
+                        <div class="kh-skeleton mb-3" style="height: 18px; width: 40%;"/>
+                        <div class="kh-skeleton mb-2" style="height: 16px; width: 100%;"/>
+                        <div class="kh-skeleton mb-2" style="height: 16px; width: 85%;"/>
+                        <div class="kh-skeleton" style="height: 16px; width: 70%;"/>
+                    </div>
+                    <div class="kh-panel">
+                        <div class="kh-skeleton mb-3" style="height: 18px; width: 55%;"/>
+                        <div class="kh-skeleton" style="height: 80px; width: 100%;"/>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Main Content -->
+            <t t-else="">
+                <!-- Key KPI Cards -->
+                <div class="kh-kpi-grid">
+                    <div class="kh-kpi-card kh-kpi-clickable" t-on-click="openCandidates">
+                        <div class="kh-kpi-top">
+                            <span class="kh-kpi-label">Candidats</span>
+                            <span class="kh-kpi-icon-box"><i class="fa fa-users"/></span>
+                        </div>
+                        <div class="kh-kpi-value kh-tabular"><t t-esc="state.stats.total_candidates"/></div>
+                        <div class="kh-kpi-subtext">Vivier actif <span class="kh-kpi-arrow">→</span></div>
+                    </div>
+                    <div class="kh-kpi-card kh-kpi-clickable" t-on-click="openJobs">
+                        <div class="kh-kpi-top">
+                            <span class="kh-kpi-label">Postes ouverts</span>
+                            <span class="kh-kpi-icon-box"><i class="fa fa-briefcase"/></span>
+                        </div>
+                        <div class="kh-kpi-value kh-tabular"><t t-esc="state.stats.active_jobs"/></div>
+                        <div class="kh-kpi-subtext">Offres en cours <span class="kh-kpi-arrow">→</span></div>
+                    </div>
+                    <div class="kh-kpi-card kh-kpi-clickable" t-on-click="openMatches">
+                        <div class="kh-kpi-top">
+                            <span class="kh-kpi-label">Analyses IA</span>
+                            <span class="kh-kpi-icon-box"><i class="fa fa-line-chart"/></span>
+                        </div>
+                        <div class="kh-kpi-value kh-tabular"><t t-esc="state.stats.completed_analyses"/></div>
+                        <div class="kh-kpi-subtext">Matchings calculés <span class="kh-kpi-arrow">→</span></div>
+                    </div>
+                    <div class="kh-kpi-card">
+                        <div class="kh-kpi-top">
+                            <span class="kh-kpi-label">Score moyen</span>
+                            <span class="kh-kpi-icon-box"><i class="fa fa-bullseye"/></span>
+                        </div>
+                        <div class="kh-kpi-value kh-tabular"><t t-esc="state.stats.avg_score"/>%</div>
+                        <div class="kh-kpi-subtext">Adéquation globale</div>
+                    </div>
+                    <div t-attf-class="kh-kpi-card kh-kpi-clickable #{state.stats.review_needed_count > 0 ? 'kh-kpi-attention' : ''}"
+                         t-on-click="openPendingMatches">
+                        <div class="kh-kpi-top">
+                            <span class="kh-kpi-label">À arbitrer</span>
+                            <span class="kh-kpi-icon-box kh-icon-attention"><i class="fa fa-clock-o"/></span>
+                        </div>
+                        <div class="kh-kpi-value kh-tabular"><t t-esc="state.stats.review_needed_count"/></div>
+                        <div class="kh-kpi-subtext">En attente RH <span class="kh-kpi-arrow">→</span></div>
+                    </div>
+                </div>
+
+                <!-- Sections Grid : Funnel & Top Skills + Quick Tools -->
+                <div class="kh-sections-grid">
+                    <!-- Funnel Panel -->
+                    <div class="kh-panel">
+                        <div class="kh-panel-header">
+                            <h3>Étapes de recrutement</h3>
+                            <span class="kh-panel-hint">Cliquez pour filtrer</span>
+                        </div>
+                        <div class="kh-funnel-list">
+                            <t t-foreach="state.stats.pipeline_stats" t-as="p" t-key="p.stage">
+                                <div class="kh-funnel-row kh-funnel-clickable"
+                                     t-on-click="() => this.openCandidatesByStage(p.stage, p.label)"
+                                     title="Voir les candidats à cette étape">
+                                    <div class="kh-funnel-label"><t t-esc="p.label"/></div>
+                                    <div class="kh-funnel-bar-container">
+                                        <div class="kh-funnel-bar" t-attf-style="width: #{this.getPipelineBarWidth(p.count)}%;"/>
+                                    </div>
+                                    <div class="kh-funnel-metrics kh-tabular">
+                                        <span class="kh-funnel-count"><t t-esc="p.count"/></span>
+                                        <span class="kh-funnel-share"><t t-esc="this.getPipelineShare(p.count)"/>%</span>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Skills & Quick Access Panel -->
+                    <div class="kh-panel d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="kh-panel-header">
+                                <h3>Compétences clés</h3>
+                                <span class="kh-panel-hint">Explorer le vivier</span>
+                            </div>
+                            <div class="kh-skills-list">
+                                <t t-if="state.stats.top_skills.length === 0">
+                                    <p class="text-muted small mb-0">Aucune compétence configurée.</p>
+                                </t>
+                                <t t-foreach="state.stats.top_skills" t-as="sk" t-key="sk.skill">
+                                    <button type="button"
+                                            class="kh-skill-pill kh-skill-clickable"
+                                            t-on-click="() => this.openCandidatesBySkill(sk.skill)"
+                                            title="Voir les candidats avec cette compétence">
+                                        <span><t t-esc="sk.skill"/></span>
+                                        <span class="kh-skill-count kh-tabular"><t t-esc="sk.count"/></span>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="kh-quick-tools">
+                            <span class="kh-quick-tools-label">Outils associés</span>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn-secondary-kh btn-sm" t-on-click="openFairnessLab">
+                                    <i class="fa fa-balance-scale"/> Fairness Lab
+                                </button>
+                                <button type="button" class="btn-secondary-kh btn-sm" t-on-click="openTrainings">
+                                    <i class="fa fa-graduation-cap"/> Formations
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Panel -->
+                <div class="kh-panel">
+                    <div class="kh-panel-header kh-panel-header-wrap">
+                        <h3>Dernières analyses</h3>
+                        <div class="kh-filter-bar">
+                            <div class="kh-search-wrapper">
+                                <i class="fa fa-search kh-search-icon"/>
+                                <input type="text"
+                                       class="kh-search-input"
+                                       placeholder="Rechercher candidat ou poste..."
+                                       t-att-value="state.searchQuery"
+                                       t-on-input="onSearchInput"/>
+                            </div>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.decisionFilter === 'all' ? 'active' : ''}" t-on-click="() => this.setDecisionFilter('all')">
+                                Tous <span class="kh-chip-count">(<t t-esc="this.decisionCounts.all"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.decisionFilter === 'pending' ? 'active' : ''}" t-on-click="() => this.setDecisionFilter('pending')">
+                                À arbitrer <span class="kh-chip-count">(<t t-esc="this.decisionCounts.pending"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.decisionFilter === 'shortlisted' ? 'active' : ''}" t-on-click="() => this.setDecisionFilter('shortlisted')">
+                                Pré-sélectionnés <span class="kh-chip-count">(<t t-esc="this.decisionCounts.shortlisted"/>)</span>
+                            </button>
+                            <button type="button" t-attf-class="kh-filter-chip #{state.decisionFilter === 'hired' ? 'active' : ''}" t-on-click="() => this.setDecisionFilter('hired')">
+                                Retenus <span class="kh-chip-count">(<t t-esc="this.decisionCounts.hired"/>)</span>
+                            </button>
+                            <button class="btn-ghost-kh btn-sm" t-on-click="openMatches">
+                                Tout voir →
+                            </button>
+                        </div>
+                    </div>
+
+                    <t t-if="state.stats.recent_activities.length === 0">
+                        <div class="kh-empty-state">
+                            <i class="fa fa-folder-open-o"/>
+                            <p class="mb-2">Aucune analyse pour le moment.</p>
+                            <button class="btn-primary-kh btn-sm" t-on-click="openMatchWizard">
+                                <i class="fa fa-bolt"/> Lancer une première analyse
+                            </button>
+                        </div>
+                    </t>
+                    <t t-elif="this.filteredActivities.length === 0">
+                        <div class="kh-empty-state">
+                            <i class="fa fa-filter"/>
+                            <p class="mb-2">Aucune analyse ne correspond à votre filtre.</p>
+                            <button class="btn-secondary-kh btn-sm" t-on-click="resetFilters">
+                                Réinitialiser les filtres
+                            </button>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="table-responsive">
+                            <table class="kh-dense-table">
+                                <thead>
+                                    <tr>
+                                        <th>Candidat</th>
+                                        <th>Poste</th>
+                                        <th style="width: 190px;">Score Global</th>
+                                        <th>Décision RH</th>
+                                        <th>Date</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="this.filteredActivities" t-as="act" t-key="act.id">
+                                        <tr t-on-click="() => this.openMatchDetail(act.id)" class="kh-table-row-clickable">
+                                            <td>
+                                                <span class="fw-semibold"><t t-esc="act.candidate_name"/></span>
+                                                <span t-if="act.is_fallback" class="kh-badge-related ms-2" title="Calculé en mode secours (sans service IA externe)">Secours</span>
+                                            </td>
+                                            <td><t t-esc="act.job_name"/></td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span t-attf-class="kh-score-pill #{this.getScoreClass(act.overall_score)}" style="min-width: 50px;">
+                                                        <t t-esc="act.overall_score"/>%
+                                                    </span>
+                                                    <div class="kh-score-bar-track">
+                                                        <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(act.overall_score)}"
+                                                             t-attf-style="width: #{act.overall_score}%;"/>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="kh-decision-pill #{this.getDecisionClass(act.hr_decision_code)}">
+                                                    <t t-esc="act.hr_decision"/>
+                                                </span>
+                                            </td>
+                                            <td class="text-muted kh-tabular"><t t-esc="act.date"/></td>
+                                            <td class="text-end">
+                                                <span class="kh-row-action">Ouvrir →</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

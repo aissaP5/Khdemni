@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_khdemni_training_tree" model="ir.ui.view">
+        <field name="name">khdemni.hr.training.tree</field>
+        <field name="model">khdemni.hr.training</field>
+        <field name="arch" type="xml">
+            <list string="Catalogue de Formations">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="provider"/>
+                <field name="skill_ids" widget="many2many_tags"/>
+                <field name="target_level"/>
+                <field name="duration_hours" string="Durée (h)"/>
+                <field name="cost" string="Coût"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_khdemni_training_form" model="ir.ui.view">
+        <field name="name">khdemni.hr.training.form</field>
+        <field name="model">khdemni.hr.training</field>
+        <field name="arch" type="xml">
+            <form string="Module de Formation">
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label"><field name="code" placeholder="Réf. module..."/></span>
+                        <h1><field name="name" placeholder="ex: Conteneurisation avancée avec Docker"/></h1>
+                        <h3><field name="provider" placeholder="ex: Académie Interne / Plateforme partenaire"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="skill_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="target_level"/>
+                        </group>
+                        <group>
+                            <field name="duration_hours"/>
+                            <field name="cost"/>
+                            <field name="url" widget="url"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Objectifs pédagogiques &amp; Programme">
+                            <field name="description" placeholder="Détail des notions couvertes, prérequis et livrables de la formation..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_khdemni_training_search" model="ir.ui.view">
+        <field name="name">khdemni.hr.training.search</field>
+        <field name="model">khdemni.hr.training</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Formations">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="provider"/>
+                <field name="skill_ids"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Organisme" name="group_by_provider" context="{'group_by': 'provider'}"/>
+                    <filter string="Niveau visé" name="group_by_level" context="{'group_by': 'target_level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_khdemni_training" model="ir.actions.act_window">
+        <field name="name">Catalogue de Formations</field>
+        <field name="res_model">khdemni.hr.training</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_khdemni_training_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajoutez une ressource de formation pour combler les écarts de compétences !
+            </p>
+        </field>
+    </record>
+</odoo>

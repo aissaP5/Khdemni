@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Racine KHDEMNI -->
+    <menuitem id="menu_khdemni_root"
+              name="KHDEMNI"
+              sequence="10"
+              web_icon="khdemni_hr_ai,static/description/icon.png"/>
+
+    <!-- 1. Tableau de bord -->
+    <menuitem id="menu_khdemni_dashboard"
+              name="Tableau de bord"
+              parent="menu_khdemni_root"
+              sequence="10"
+              action="action_khdemni_dashboard"/>
+
+    <!-- 2. Recrutement -->
+    <menuitem id="menu_khdemni_recruitment_root"
+              name="Recrutement"
+              parent="menu_khdemni_root"
+              sequence="20"/>
+
+    <menuitem id="menu_khdemni_jobs"
+              name="Postes"
+              parent="menu_khdemni_recruitment_root"
+              sequence="10"
+              action="action_khdemni_job"/>
+
+    <menuitem id="menu_khdemni_candidates"
+              name="Candidats"
+              parent="menu_khdemni_recruitment_root"
+              sequence="20"
+              action="action_khdemni_candidate"/>
+
+    <menuitem id="menu_khdemni_comparison"
+              name="Comparer"
+              parent="menu_khdemni_recruitment_root"
+              sequence="30"
+              action="action_khdemni_comparison"/>
+
+    <!-- 3. Analyse IA -->
+    <menuitem id="menu_khdemni_matching_root"
+              name="Analyse IA"
+              parent="menu_khdemni_root"
+              sequence="30"/>
+
+    <menuitem id="menu_khdemni_matches"
+              name="Résultats"
+              parent="menu_khdemni_matching_root"
+              sequence="10"
+              action="action_khdemni_match"/>
+
+    <menuitem id="menu_khdemni_batch_wizard"
+              name="Analyser les candidats"
+              parent="menu_khdemni_matching_root"
+              sequence="20"
+              action="action_khdemni_match_wizard"/>
+
+    <!-- 4. Compétences & Formations -->
+    <menuitem id="menu_khdemni_skills_training_root"
+              name="Compétences"
+              parent="menu_khdemni_root"
+              sequence="40"/>
+
+    <menuitem id="menu_khdemni_training_catalogue"
+              name="Formations"
+              parent="menu_khdemni_skills_training_root"
+              sequence="10"
+              action="action_khdemni_training"/>
+
+    <menuitem id="menu_khdemni_skill_taxonomy"
+              name="Référentiel"
+              parent="menu_khdemni_skills_training_root"
+              sequence="20"
+              action="action_khdemni_skill"/>
+
+    <!-- 5. Équité IA -->
+    <menuitem id="menu_khdemni_ethics_root"
+              name="Équité IA"
+              parent="menu_khdemni_root"
+              sequence="50"/>
+
+    <menuitem id="menu_khdemni_fairness_interactive"
+              name="Fairness Lab"
+              parent="menu_khdemni_ethics_root"
+              sequence="10"
+              action="action_khdemni_fairness_lab"/>
+
+    <menuitem id="menu_khdemni_fairness_records"
+              name="Historique des audits"
+              parent="menu_khdemni_ethics_root"
+              sequence="20"
+              action="action_khdemni_fairness_experiment"/>
+
+    <!-- 6. Paramètres -->
+    <menuitem id="menu_khdemni_config_root"
+              name="Paramètres"
+              parent="menu_khdemni_root"
+              sequence="60"
+              groups="group_khdemni_manager"/>
+
+    <menuitem id="menu_khdemni_settings"
+              name="Configuration IA"
+              parent="menu_khdemni_config_root"
+              sequence="10"
+              action="action_khdemni_config_settings"/>
+</odoo>

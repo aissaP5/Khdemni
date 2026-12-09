@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- POSTE 1 : Backend Python -->
+    <record id="job_backend_python" model="khdemni.hr.job">
+        <field name="name">Ingénieur Développeur Backend Python</field>
+        <field name="reference">JOB/2026/0001</field>
+        <field name="department_id" ref="dept_tech"/>
+        <field name="description">Nous recrutons un ingénieur backend spécialisé en Python pour concevoir et faire évoluer des architectures d'APIs résilientes, sécurisées et performantes en environnement conteneurisé.</field>
+        <field name="responsibilities">
+• Développer et maintenir des services web modernes sous FastAPI et Django.
+• Modéliser les schémas relationnels et optimiser les requêtes sur PostgreSQL.
+• Assurer l'automatisation des tests, le packaging Docker et l'intégration continue.
+• Participer aux revues de code et aux choix d'architecture technique.
+        </field>
+        <field name="required_experience_years">3.0</field>
+        <field name="education_level">bac5</field>
+        <field name="employment_type">cdi</field>
+        <field name="location">Alger / Hybride (2j télétravail)</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="job_skill_py_1" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_backend_python"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">3.0</field>
+        <field name="expected_level">4</field>
+        <field name="notes">Excellente maîtrise de la POO, typage et asynchronisme en Python.</field>
+    </record>
+
+    <record id="job_skill_py_2" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_backend_python"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">2.0</field>
+        <field name="expected_level">3</field>
+        <field name="notes">Requêtes avancées, indexation et intégrité relationnelle.</field>
+    </record>
+
+    <record id="job_skill_py_3" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_backend_python"/>
+        <field name="skill_id" ref="skill_docker"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">1.5</field>
+        <field name="expected_level">3</field>
+        <field name="notes">Création d'images multi-stage et orchestration Docker Compose.</field>
+    </record>
+
+    <record id="job_skill_py_4" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_backend_python"/>
+        <field name="skill_id" ref="skill_fastapi"/>
+        <field name="is_required">False</field>
+        <field name="importance_weight">1.5</field>
+        <field name="expected_level">3</field>
+        <field name="notes">Atout fort pour les nouveaux microservices.</field>
+    </record>
+
+    <record id="job_skill_py_5" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_backend_python"/>
+        <field name="skill_id" ref="skill_git"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">1.0</field>
+        <field name="expected_level">3</field>
+        <field name="notes">Versioning collaboratif et branches git.</field>
+    </record>
+
+    <!-- POSTE 2 : Full Stack Developer -->
+    <record id="job_fullstack_dev" model="khdemni.hr.job">
+        <field name="name">Développeur Full Stack Web (Python &amp; Vue.js)</field>
+        <field name="reference">JOB/2026/0002</field>
+        <field name="department_id" ref="dept_tech"/>
+        <field name="description">Recherche d'un développeur full stack dynamique capable de piloter à la fois le back-end applicatif et les interfaces riches interactives.</field>
+        <field name="responsibilities">
+• Développer les composants UI réactifs en Vue.js / JavaScript.
+• Réaliser les endpoints RESTful en Python.
+• Intégrer les maquettes en respectant l'ergonomie et l'accessibilité.
+• Collaborer étroitement au sein d'une équipe agile pluridisciplinaire.
+        </field>
+        <field name="required_experience_years">2.0</field>
+        <field name="education_level">bac3</field>
+        <field name="employment_type">cdi</field>
+        <field name="location">Alger Centre</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="job_skill_fs_1" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_fullstack_dev"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">2.0</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_fs_2" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_fullstack_dev"/>
+        <field name="skill_id" ref="skill_vue"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">2.5</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_fs_3" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_fullstack_dev"/>
+        <field name="skill_id" ref="skill_javascript"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">2.0</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_fs_4" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_fullstack_dev"/>
+        <field name="skill_id" ref="skill_postgresql"/>
+        <field name="is_required">False</field>
+        <field name="importance_weight">1.0</field>
+        <field name="expected_level">2</field>
+    </record>
+
+    <record id="job_skill_fs_5" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_fullstack_dev"/>
+        <field name="skill_id" ref="skill_teamwork"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">1.0</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <!-- POSTE 3 : Consultant ERP Odoo -->
+    <record id="job_odoo_consultant" model="khdemni.hr.job">
+        <field name="name">Consultant Technique &amp; Fonctionnel ERP Odoo</field>
+        <field name="reference">JOB/2026/0003</field>
+        <field name="department_id" ref="dept_tech"/>
+        <field name="description">Poste clé pour accompagner la mise en œuvre, l'intégration et la personnalisation de solutions Odoo 17/18 auprès de nos clients grands comptes.</field>
+        <field name="responsibilities">
+• Analyser les besoins métiers et rédiger les spécifications fonctionnelles.
+• Développer des modules Odoo personnalisés (Python, XML, OWL, QWeb).
+• Configurer les workflows comptables, achats, stocks et ressources humaines.
+• Former les utilisateurs clés et assurer le support de déploiement.
+        </field>
+        <field name="required_experience_years">3.0</field>
+        <field name="education_level">bac5</field>
+        <field name="employment_type">cdi</field>
+        <field name="location">Alger / Déplacements ponctuels</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="job_skill_odoo_1" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_odoo_consultant"/>
+        <field name="skill_id" ref="skill_odoo"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">3.0</field>
+        <field name="expected_level">4</field>
+    </record>
+
+    <record id="job_skill_odoo_2" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_odoo_consultant"/>
+        <field name="skill_id" ref="skill_python"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">2.0</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_odoo_3" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_odoo_consultant"/>
+        <field name="skill_id" ref="skill_xml"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">1.5</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_odoo_4" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_odoo_consultant"/>
+        <field name="skill_id" ref="skill_project_mgmt"/>
+        <field name="is_required">False</field>
+        <field name="importance_weight">1.5</field>
+        <field name="expected_level">3</field>
+    </record>
+
+    <record id="job_skill_odoo_5" model="khdemni.hr.job.skill">
+        <field name="job_id" ref="job_odoo_consultant"/>
+        <field name="skill_id" ref="skill_communication"/>
+        <field name="is_required">True</field>
+        <field name="importance_weight">1.5</field>
+        <field name="expected_level">4</field>
+    </record>
+</odoo>
