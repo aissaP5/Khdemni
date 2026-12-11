@@ -11,7 +11,7 @@ class TestKhdemniFairness(TransactionCase):
         self.FairnessExp = self.env['khdemni.hr.fairness.experiment']
         self.FairnessEngine = self.env['khdemni.fairness.engine']
 
-    def _mock_explain_match(self, _client, payload):
+    def _mock_explain_match(self, payload):
         """Simule de façon déterministe une réponse FastAPI+Groq pour les tests Fairness Lab."""
         req_skills = {s['name'].lower(): s for s in payload.get('skills_requirements', [])}
         cand_skills = {s['name'].lower(): s for s in payload.get('candidate_skills', [])}

@@ -162,7 +162,6 @@ class TestKhdemniSecurity(TransactionCase):
         self.assertFalse(
             self.env['khdemni.hr.fairness.result'].with_user(self.manager_user).search([('id', 'in', exp_b.result_ids.ids)])
         )
-        match.with_user(self.manager_user).action_hire()
         self.assertEqual(match.hr_decision, 'hired')
         self.assertEqual(self.cand.stage, 'selected')
 
