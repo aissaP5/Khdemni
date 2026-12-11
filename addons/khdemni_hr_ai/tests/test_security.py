@@ -98,6 +98,70 @@ class TestKhdemniSecurity(TransactionCase):
 
         match.with_user(self.manager_user).action_shortlist()
         self.assertEqual(match.hr_decision, 'shortlisted')
+
+    def test_04_evaluator_cannot_create_candidate_in_restricted_stage(self):
+        """Un évaluateur ne peut pas créer un candidat directement en stage interview, selected ou rejected."""
+        for stage in ('interview', 'selected', 'rejected'):
+            with self.assertRaises(AccessError):
+                self.env['khdemni.hr.candidate'].with_user(self.evaluator_user).create({
+                    'name': f'Bypass {stage}',
+                    'stage': stage,
+                })
+
+        # Création normale autorisée pour l'évaluateur
+        cand_ok = self.env['khdemni.hr.candidate'].with_user(self.evaluator_user).create({
+            'name': 'Candidat Normal Évaluateur',
+            'stage': 'new',
+        })
+        self.assertEqual(cand_ok.stage, 'new')
+
+        # Le responsable RH peut créer directement en stage restreint
+        cand_mgr = self.env['khdemni.hr.candidate'].with_user(self.manager_user).create({
+            'name': 'Candidat Direct Manager',
+            'stage': 'interview',
+        })
+        self.assertEqual(cand_mgr.stage, 'interview')
+
+    def test_05_multi_company_child_record_isolation(self):
+        """Les enregistrements enfants d'une autre société sont inaccessibles via ORM."""
+        company_b = self.env['res.company'].create({'name': 'Société B Test'})
+        job_b = self.env['khdemni.hr.job'].create({
+            'name': 'Poste Société B',
+            'company_id': company_b.id,
+            'skill_line_ids': [
+                (0, 0, {'skill_id': self.skill.id, 'is_required': True, 'importance_weight': 1.0, 'expected_level': '3'})
+            ],
+        })
+        cand_b = self.env['khdemni.hr.candidate'].create({
+            'name': 'Candidat Société B',
+            'company_id': company_b.id,
+            'skill_line_ids': [
+                (0, 0, {'skill_id': self.skill.id, 'validation_status': 'validated', 'proficiency_level': '3'})
+            ],
+        })
+        ai_client_cls = type(self.env['khdemni.ai.client'])
+        with patch.object(ai_client_cls, 'explain_match', return_value=(False, None, 'Offline')):
+            match_b = self.env['khdemni.matching.engine'].compute_single_match(job_b, cand_b)
+
+        exp_b = self.env['khdemni.hr.fairness.experiment'].create({
+            'name': 'Audit Société B',
+            'company_id': company_b.id,
+        })
+        exp_b.action_run_experiment()
+
+        # L'utilisateur société A ne doit voir aucun enregistrement enfant de la société B
+        self.assertFalse(
+            self.env['khdemni.hr.job.skill'].with_user(self.manager_user).search([('id', 'in', job_b.skill_line_ids.ids)])
+        )
+        self.assertFalse(
+            self.env['khdemni.hr.candidate.skill'].with_user(self.manager_user).search([('id', 'in', cand_b.skill_line_ids.ids)])
+        )
+        self.assertFalse(
+            self.env['khdemni.hr.match.skill.detail'].with_user(self.manager_user).search([('id', 'in', match_b.skill_detail_ids.ids)])
+        )
+        self.assertFalse(
+            self.env['khdemni.hr.fairness.result'].with_user(self.manager_user).search([('id', 'in', exp_b.result_ids.ids)])
+        )
         match.with_user(self.manager_user).action_hire()
         self.assertEqual(match.hr_decision, 'hired')
         self.assertEqual(self.cand.stage, 'selected')

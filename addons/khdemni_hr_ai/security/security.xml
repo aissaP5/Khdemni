@@ -55,6 +55,35 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 
+    <!-- Record Rules : Cloisonnement multi-entreprise des modèles enfants -->
+    <record id="rule_khdemni_candidate_skill_company" model="ir.rule">
+        <field name="name">KHDEMNI Compétence Candidat : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_candidate_skill"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('candidate_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_job_skill_company" model="ir.rule">
+        <field name="name">KHDEMNI Compétence Poste : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_job_skill"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('job_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_match_skill_detail_company" model="ir.rule">
+        <field name="name">KHDEMNI Détail Matching : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_match_skill_detail"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('match_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_fairness_result_company" model="ir.rule">
+        <field name="name">KHDEMNI Résultat Fairness : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_fairness_result"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('experiment_id.company_id', 'in', company_ids)]</field>
+    </record>
+
     <!-- Évaluateurs : lecture uniquement des postes ouverts (ou liés à leurs évaluations) -->
     <record id="rule_khdemni_job_evaluator_read" model="ir.rule">
         <field name="name">KHDEMNI Poste : évaluateur lecture postes actifs</field>

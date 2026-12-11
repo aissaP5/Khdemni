@@ -35,3 +35,36 @@ jobs:
           GROQ_API_KEY: ""
         run: |
           pytest tests/ -v
+
+  test-odoo-addon:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U odoo"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Odoo 18 addon installation and tests
+        run: |
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/addons:/mnt/extra-addons:ro" \
+            -e HOST=127.0.0.1 \
+            -e PORT=5432 \
+            -e USER=odoo \
+            -e PASSWORD=odoo_ci_password \
+            odoo:18.0 \
+            odoo --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+            -d khdemni_ci_test -i khdemni_hr_ai --test-tags khdemni_hr_ai --stop-after-init --without-demo=False

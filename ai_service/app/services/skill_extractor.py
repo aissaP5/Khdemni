@@ -142,7 +142,7 @@ def extract_skills_hybrid_detailed(
         return (
             sorted(list(base_detected.values()), key=lambda x: (x.category, x.skill_name)),
             "taxonomy_fallback_after_groq_error",
-            False,
+            True,
         )
 
     for item in groq_items:

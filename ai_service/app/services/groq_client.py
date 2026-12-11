@@ -2,6 +2,7 @@ import json
 import logging
 import math
 import re
+import unicodedata
 from typing import Optional, List, Dict, Any
 import httpx
 from app.config import settings
@@ -21,6 +22,14 @@ def redact_pii(text: str) -> str:
     cleaned = _URL_RE.sub("[URL_MASQUEE]", cleaned)
     cleaned = _PHONE_RE.sub("[TEL_MASQUE]", cleaned)
     return cleaned
+
+
+def _normalize_for_evidence(text: str) -> str:
+    """Normalise Unicode (NFKC), casse et espaces pour vérifier la présence réelle d'un extrait."""
+    if not text:
+        return ""
+    normalized = unicodedata.normalize("NFKC", text)
+    return re.sub(r"\s+", " ", normalized).strip().lower()
 
 
 def validate_unit_score(value: Any) -> Optional[float]:
@@ -152,6 +161,7 @@ class GroqAIClient:
             return None
 
         allowed_map = {item["name"].lower(): item for item in taxonomy}
+        norm_source = _normalize_for_evidence(safe_text)
         cleaned: List[Dict[str, Any]] = []
         seen = set()
         for item in res["detected_skills"]:
@@ -168,6 +178,13 @@ class GroqAIClient:
             if not matched_text:
                 continue
             excerpt = str(item.get("justification_excerpt", "")).strip() or matched_text
+            norm_matched = _normalize_for_evidence(matched_text)
+            norm_excerpt = _normalize_for_evidence(excerpt)
+            # Rejeter toute preuve ou extrait absent du CV source
+            if not norm_matched or norm_matched not in norm_source:
+                continue
+            if norm_excerpt and norm_excerpt not in norm_source:
+                continue
             seen.add(key)
             tax = allowed_map[key]
             cleaned.append({

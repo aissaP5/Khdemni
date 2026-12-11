@@ -29,8 +29,11 @@ class KhdemniMatchingEngine(models.AbstractModel):
     def build_structured_candidate_summary(self, candidate):
         """
         Construit une synthèse professionnelle structurée et anonymisée.
-        Ne transmet JAMAIS le texte brut complet du CV ni les nom/prénom/coordonnées.
+        Ne transmet JAMAIS le texte brut complet du CV ni les nom/prénom/coordonnées,
+        ni les informations pré-remplies par l'IA non encore confirmées par un recruteur.
         """
+        if getattr(candidate, 'profile_info_status', 'confirmed') == 'pending':
+            return ""
         parts = []
         if candidate.current_role:
             parts.append(f"Poste actuel : {candidate.current_role}")
@@ -84,11 +87,12 @@ class KhdemniMatchingEngine(models.AbstractModel):
             'required_experience_years': max(0.0, float(job.required_experience_years or 0.0)),
             'skills_requirements': skills_req,
         }
+        cand_exp = 0.0 if getattr(candidate, 'profile_info_status', 'confirmed') == 'pending' else max(0.0, float(candidate.experience_years or 0.0))
         cand_spec = {
             'candidate_id': candidate.id,
             'candidate_reference': candidate.reference or "",
             'candidate_summary': self.build_structured_candidate_summary(candidate),
-            'candidate_experience_years': max(0.0, float(candidate.experience_years or 0.0)),
+            'candidate_experience_years': cand_exp,
             'candidate_skills': cand_skills,
         }
 
@@ -366,11 +370,12 @@ class KhdemniMatchingEngine(models.AbstractModel):
             'required_experience_years': max(0.0, float(job.required_experience_years or 0.0)),
             'skills_requirements': skills_req,
         }
+        cand_exp = 0.0 if getattr(candidate, 'profile_info_status', 'confirmed') == 'pending' else max(0.0, float(candidate.experience_years or 0.0))
         cand_spec = {
             'candidate_id': candidate.id,
             'candidate_reference': candidate.reference or "",
             'candidate_summary': self.build_structured_candidate_summary(candidate),
-            'candidate_experience_years': max(0.0, float(candidate.experience_years or 0.0)),
+            'candidate_experience_years': cand_exp,
             'candidate_skills': cand_skills,
         }
         res = self._compute_rule_based_fallback_from_specs(job_spec, cand_spec, w_skill, w_sem, w_exp)

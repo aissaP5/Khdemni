@@ -49,6 +49,10 @@ class KhdemniCandidate(models.Model):
     education = fields.Char(string='Dernier diplôme / Formation')
     experience_years = fields.Float(string='Années d\'expérience totale', default=0.0, tracking=True)
     languages = fields.Char(string='Langues de travail (ex: Français, Anglais, Arabe)', default='Français, Anglais')
+    profile_info_status = fields.Selection([
+        ('confirmed', 'Confirmé par RH'),
+        ('pending', 'Suggestions IA à confirmer'),
+    ], string='Statut profil professionnel', default='confirmed', tracking=True)
 
     stage = fields.Selection([
         ('new', 'Nouveau dossier'),
@@ -122,7 +126,10 @@ class KhdemniCandidate(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self._check_evaluator_access()
+        restricted_stages = ('interview', 'selected', 'rejected')
         for vals in vals_list:
+            if vals.get('stage') in restricted_stages:
+                self._check_manager_access()
             if vals.get('reference', _('Nouveau')) == _('Nouveau'):
                 vals['reference'] = self.env['ir.sequence'].next_by_code('khdemni.hr.candidate') or _('Nouveau')
             if (not vals.get('name') or vals.get('name') == _('Nouveau candidat')) and (
@@ -241,6 +248,7 @@ class KhdemniCandidate(models.Model):
         }
 
         profile = extract_res.get('extracted_profile') or {}
+        profile_prefilled = False
         if isinstance(profile, dict):
             if profile.get('first_name') and not self.first_name:
                 vals_to_write['first_name'] = profile['first_name']
@@ -252,17 +260,25 @@ class KhdemniCandidate(models.Model):
                 vals_to_write['name'] = " ".join(p.strip() for p in (fn, ln) if p and p.strip())
             if profile.get('current_role') and not self.current_role:
                 vals_to_write['current_role'] = profile['current_role']
+                profile_prefilled = True
             if profile.get('education') and not self.education:
                 vals_to_write['education'] = profile['education']
+                profile_prefilled = True
             if profile.get('languages') and self.languages in (False, '', 'Français, Anglais'):
                 vals_to_write['languages'] = profile['languages']
+                profile_prefilled = True
             if profile.get('professional_summary') and not self.professional_summary:
                 vals_to_write['professional_summary'] = profile['professional_summary']
+                profile_prefilled = True
             if profile.get('experience_years') is not None and not self.experience_years:
                 try:
                     vals_to_write['experience_years'] = max(0.0, float(profile['experience_years']))
+                    profile_prefilled = True
                 except (TypeError, ValueError):
                     pass
+
+        if profile_prefilled:
+            vals_to_write['profile_info_status'] = 'pending'
 
         self.write(vals_to_write)
 
@@ -333,9 +349,13 @@ class KhdemniCandidate(models.Model):
             },
         }
 
+    def action_confirm_profile_info(self):
+        self._check_evaluator_access()
+        self.write({'profile_info_status': 'confirmed'})
+
     def action_validate_profile(self):
         self._check_evaluator_access()
-        self.write({'stage': 'verified'})
+        self.write({'stage': 'verified', 'profile_info_status': 'confirmed'})
 
     def action_analyze_for_job(self):
         """Lance l'analyse d'adéquation IA pour le poste visé par ce candidat."""

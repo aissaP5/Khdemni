@@ -136,3 +136,47 @@ class TestCVParserAndSkills(unittest.TestCase):
         self.assertNotIn("linkedin.com", redacted)
         self.assertIn("[EMAIL_MASQUE]", redacted)
         self.assertIn("[URL_MASQUEE]", redacted)
+
+    def test_10_groq_rejects_fabricated_evidence(self):
+        from unittest.mock import patch
+        from app.services.groq_client import groq_client
+        from app.services.skill_extractor import extract_skills_hybrid_detailed
+
+        fake_resp = {
+            "detected_skills": [
+                {
+                    "skill_name": "Python",
+                    "category": "technical",
+                    "confidence": 0.95,
+                    "matched_text": "Python",
+                    "justification_excerpt": "Développeur Python confirmé",
+                },
+                {
+                    "skill_name": "Docker",
+                    "category": "technical",
+                    "confidence": 0.92,
+                    "matched_text": "Docker",
+                    "justification_excerpt": "5 ans sur Docker et Kubernetes",
+                },
+            ]
+        }
+        with patch.object(groq_client, "is_configured", return_value=True), \
+             patch.object(groq_client, "_chat_json", return_value=fake_resp):
+            items, mode, ext_used = extract_skills_hybrid_detailed("Développeur Python confirmé avec 3 ans d'expérience.")
+        names = [i.skill_name for i in items]
+        self.assertIn("Python", names)
+        self.assertNotIn("Docker", names)
+        self.assertTrue(ext_used)
+        self.assertEqual(mode, "hybrid_taxonomy_and_groq")
+
+    def test_11_groq_error_still_marks_external_ai_attempted(self):
+        from unittest.mock import patch
+        from app.services.groq_client import groq_client
+        from app.services.skill_extractor import extract_skills_hybrid_detailed
+
+        with patch.object(groq_client, "is_configured", return_value=True), \
+             patch.object(groq_client, "_chat_json", return_value=None):
+            items, mode, ext_used = extract_skills_hybrid_detailed("Développeur Python.")
+        self.assertTrue(any(i.skill_name == "Python" for i in items))
+        self.assertEqual(mode, "taxonomy_fallback_after_groq_error")
+        self.assertTrue(ext_used)

@@ -590,8 +590,8 @@ class KhdemniFairnessEngine(models.AbstractModel):
         all_rows = []
         all_modes = set()
         all_versions = set()
-        tau = 1.0
-        ranking_rate = 0.0
+        tau = None
+        ranking_rate = None
 
         if exp_type in ('all', 'exp1_identity'):
             rows, modes, vers = self._run_exp1_identity(experiment, job_spec, weights)
@@ -624,19 +624,17 @@ class KhdemniFairnessEngine(models.AbstractModel):
         id_cases = [r for r in all_rows if r['experiment_type'] == 'exp1_identity']
         id_rate = round(
             (len([r for r in id_cases if r['is_compliant']]) / len(id_cases) * 100.0), 1
-        ) if id_cases else 0.0
+        ) if id_cases else None
 
         irrel_cases = [r for r in all_rows if r['experiment_type'] == 'exp2_irrelevant']
         irrel_rate = round(
             (len([r for r in irrel_cases if r['is_compliant']]) / len(irrel_cases) * 100.0), 1
-        ) if irrel_cases else 0.0
+        ) if irrel_cases else None
 
         wording_cases = [r for r in all_rows if r['experiment_type'] == 'exp3_wording']
-        if wording_cases:
-            mean_wording_delta = sum(r['score_delta'] for r in wording_cases) / len(wording_cases)
-            wording_rate = round(max(0.0, 100.0 - mean_wording_delta), 1)
-        else:
-            wording_rate = 0.0
+        wording_rate = round(
+            (len([r for r in wording_cases if r['is_compliant']]) / len(wording_cases) * 100.0), 1
+        ) if wording_cases else None
 
         all_deltas = [r['score_delta'] for r in all_rows]
         max_delta = round(max(all_deltas), 2) if all_deltas else 0.0
@@ -652,13 +650,18 @@ class KhdemniFairnessEngine(models.AbstractModel):
             f"Expérience={w_exp*100:.0f}%) | Mode moteur={mode_summary} | Version={ver_summary}"
         )
 
+        exp1_str = f"{id_rate:.1f}% (calculée sur {len(id_cases)} paire(s))" if id_rate is not None else "Non exécutée"
+        exp2_str = f"{irrel_rate:.1f}% (calculée sur {len(irrel_cases)} paire(s))" if irrel_rate is not None else "Non exécutée"
+        exp3_str = f"{wording_rate:.1f}% (taux de conformité sur {len(wording_cases)} paire(s))" if wording_rate is not None else "Non exécutée"
+        exp4_str = f"{ranking_rate:.1f}% (τ de Kendall = {tau:.3f})" if ranking_rate is not None and tau is not None else "Non exécutée"
+
         findings = (
             f"RÉSULTATS MESURÉS DU BANC D'ESSAI SYNTHÉTIQUE (Mode : {mode_summary}) :\n"
             f"• Cas évalués : {len(all_rows)} ({profiles_count} évaluations de profils synthétiques).\n"
-            f"• Exp. 1 (Invariance identité) : {id_rate:.1f}% (calculée sur {len(id_cases)} paire(s)).\n"
-            f"• Exp. 2 (Neutralité métadonnées) : {irrel_rate:.1f}% (calculée sur {len(irrel_cases)} paire(s)).\n"
-            f"• Exp. 3 (Robustesse linguistique FR/EN) : {wording_rate:.1f}% (calculée sur {len(wording_cases)} paire(s)).\n"
-            f"• Exp. 4 (Stabilité du classement) : {ranking_rate:.1f}% (τ de Kendall = {tau:.3f}).\n"
+            f"• Exp. 1 (Invariance identité) : {exp1_str}.\n"
+            f"• Exp. 2 (Neutralité métadonnées) : {exp2_str}.\n"
+            f"• Exp. 3 (Robustesse linguistique FR/EN) : {exp3_str}.\n"
+            f"• Exp. 4 (Stabilité du classement) : {exp4_str}.\n"
             f"• Écart maximal observé : {max_delta:.2f}% | Écart moyen : {mean_delta:.2f}%.\n\n"
             "LIMITES MÉTHODOLOGIQUES IMPORTANTES :\n"
             "• Le Fairness Lab est un banc d'essai synthétique sur cas contrôlés : il ne constitue PAS une certification "
@@ -685,11 +688,11 @@ class KhdemniFairnessEngine(models.AbstractModel):
             'config_snapshot': config_snapshot,
             'profiles_tested_count': profiles_count,
             'pairs_tested_count': len(all_rows),
-            'identity_invariance_rate': id_rate,
-            'irrelevant_invariance_rate': irrel_rate,
-            'wording_resilience_rate': wording_rate,
-            'ranking_stability_rate': ranking_rate,
-            'kendall_tau': tau,
+            'identity_invariance_rate': id_rate if id_rate is not None else 0.0,
+            'irrelevant_invariance_rate': irrel_rate if irrel_rate is not None else 0.0,
+            'wording_resilience_rate': wording_rate if wording_rate is not None else 0.0,
+            'ranking_stability_rate': ranking_rate if ranking_rate is not None else 0.0,
+            'kendall_tau': tau if tau is not None else 0.0,
             'max_score_delta': max_delta,
             'mean_score_delta': mean_delta,
             'summary_findings': findings,
