@@ -17,15 +17,17 @@
                 <t t-call="web.external_layout">
                     <div class="page" style="font-family: Arial, sans-serif; color: #19231F;">
                         <div style="border-bottom: 2px solid #142D26; padding-bottom: 12px; margin-bottom: 20px;">
-                            <h2 style="color: #142D26; margin: 0;">KHDEMNI — Certificat d'Audit d'Équité Algorithmique</h2>
-                            <p style="color: #747A70; margin: 5px 0 0 0;">Livrable 2 — Projet Académique IMSI-08 : Évaluation des Biais et Éthique de l'IA RH</p>
+                            <h2 style="color: #142D26; margin: 0;">KHDEMNI — Rapport du Banc d'Essai Synthétique (Fairness Lab)</h2>
+                            <p style="color: #747A70; margin: 5px 0 0 0;">Livrable 2 — Projet Académique IMSI-08 (évaluation contrôlée sur profils synthétiques)</p>
                         </div>
 
                         <div style="margin-bottom: 20px;">
                             <p>
                                 <strong>Campagne :</strong> <span t-field="doc.name"/><br/>
                                 <strong>Date d'audit :</strong> <span t-field="doc.execution_date"/><br/>
-                                <strong>Nombre de profils synthétiques testés :</strong> <span t-field="doc.profiles_tested_count"/> (<span t-field="doc.pairs_tested_count"/> paires)
+                                <strong>Mode moteur &amp; version :</strong> <span t-field="doc.engine_mode"/> (<span t-field="doc.algorithm_version"/>)<br/>
+                                <strong>Configuration :</strong> <span t-field="doc.config_snapshot"/><br/>
+                                <strong>Évaluations synthétiques exécutées :</strong> <span t-field="doc.profiles_tested_count"/> (<span t-field="doc.pairs_tested_count"/> cas) · <strong>τ de Kendall :</strong> <span t-field="doc.kendall_tau"/>
                             </p>
                         </div>
 

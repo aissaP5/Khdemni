@@ -2,30 +2,29 @@
 
 **Projet Académique IMSI-08**  
 **Module :** `khdemni_hr_ai`  
-**Environnement :** Docker Compose (Odoo 18.0 Community, PostgreSQL 15, FastAPI Python 3.11)
+**Environnement :** Docker Compose (Odoo 18.0 Community, PostgreSQL 15, FastAPI Python 3.11, Groq API)
 
 ---
 
 ## 1. Prérequis Système
 
-- **Système d'exploitation :** Linux, Windows (avec WSL2 et Docker Desktop), ou macOS.
+- **Système d'exploitation :** Windows (Docker Desktop avec WSL2), Linux ou macOS.
 - **Docker Engine :** Version 24.0 ou supérieure.
 - **Docker Compose :** Version 2.20 ou supérieure (`docker compose` v2).
-- **Mémoire RAM :** 4 Go minimum (6 Go recommandés pour l'inférence des modèles d'embeddings).
-- **Espace disque disponible :** 5 Go libres (pour les images Docker et le cache Hugging Face).
+- **Mémoire RAM :** 2 Go minimum pour la pile légère Odoo + PostgreSQL + FastAPI (4 Go recommandés sur Docker Desktop).
+- **Clé API Groq (optionnelle mais recommandée pour l'analyse sémantique LLM) :** compte Groq Cloud pour `GROQ_API_KEY`. Sans clé, le système fonctionne en mode lexical de secours.
 
 ---
 
-## 2. Structure des Fichiers
+## 2. Structure du Dépôt
 
-Assurez-vous que votre répertoire de travail contient les éléments suivants :
-```
+```text
 pr1/
 ├── docker-compose.yml
 ├── .env.example
-├── .env
+├── .env                  (ignoré par Git, à créer localement)
 ├── config/
-│   └── odoo.conf
+│   └── odoo.conf         (sans mots de passe codés en dur)
 ├── addons/
 │   └── khdemni_hr_ai/
 ├── ai_service/
@@ -38,51 +37,62 @@ pr1/
 
 ---
 
-## 3. Configuration Initiale
+## 3. Configuration Initiale des Secrets (`.env`)
 
-Le fichier `.env` est déjà préconfiguré avec des valeurs par défaut sécurisées :
+Créez votre fichier `.env` local à partir de [`.env.example`](../.env.example) :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Renseignez impérativement des valeurs non fictives dans `.env` :
+
 ```ini
 POSTGRES_DB=khdemni_db
 POSTGRES_USER=khdemni
-POSTGRES_PASSWORD=khdemni_secure_pwd_2026
+POSTGRES_PASSWORD=<mot_de_passe_postgres_robuste>
 
 ODOO_PORT=8070
-ADMIN_PASSWORD=admin_khdemni_super_secret_2026
+ADMIN_PASSWORD=<mot_de_passe_maitre_odoo_robuste>
 
-AI_SERVICE_PORT=8000
-EMBEDDING_MODEL_NAME=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+AI_INTERNAL_API_KEY=<cle_interne_aleatoire_longue>
+
+GROQ_API_KEY=<votre_cle_groq_ou_vide_pour_mode_secours>
+GROQ_MODEL=openai/gpt-oss-20b
+AI_LOG_LEVEL=info
+MAX_UPLOAD_SIZE_MB=10
+MAX_PDF_PAGES=30
+CORS_ORIGINS=
+AI_INTERNAL_URL=http://ai_service:8000
 ```
 
-> **Remarque sur le port hôte :** Odoo est configuré pour écouter sur le port hôte **8070** (`http://localhost:8070`) afin de ne pas entrer en conflit avec une installation Odoo standard écoutant sur 8069.
+> **Injection sécurisée des secrets Odoo :** `config/odoo.conf` ne contient aucun mot de passe. Au démarrage du conteneur `web`, `docker-compose.yml` valide la présence des variables obligatoires et génère `/tmp/odoo.conf` (`chmod 600`) avec `admin_passwd`, `db_user` et `db_password`, sans dépendre d'une expansion `${VAR}` non supportée par Odoo.
+
+> **Sécurité réseau :** Le port `8000` du microservice `ai_service` n'est pas exposé sur l'hôte (`expose: ["8000"]` uniquement). Seul le conteneur `web` (Odoo) l'interroge sur le réseau interne `khdemni_net` avec l'en-tête `X-API-Key`.
 
 ---
 
 ## 4. Démarrage des Conteneurs
 
-Depuis le dossier racine du projet (`pr1`), exécutez :
+Depuis le dossier racine `pr1` :
 
-```bash
+```powershell
 docker compose up -d --build
 ```
 
-### Vérification de l'état des conteneurs
-```bash
+### Vérification de l'état de santé
+```powershell
 docker compose ps
 ```
-Vous devez observer trois conteneurs en état d'exécution :
-- `khdemni_postgres` (PostgreSQL 15, en état *healthy*)
-- `khdemni_ai_service` (FastAPI, en état *healthy*)
-- `khdemni_odoo_web` (Odoo 18.0)
+Les trois conteneurs doivent afficher le statut `healthy` :
+- `khdemni_postgres` (PostgreSQL 15)
+- `khdemni_ai_service` (FastAPI Python 3.11)
+- `khdemni_odoo_web` (Odoo 18.0 sur `http://localhost:8070`)
 
-### Suivi des journaux d'exécution
-```bash
-# Suivre tous les logs
+### Suivi des journaux
+```powershell
 docker compose logs -f
-
-# Suivre spécifiquement le microservice IA
 docker compose logs -f ai_service
-
-# Suivre Odoo
 docker compose logs -f web
 ```
 
@@ -90,66 +100,46 @@ docker compose logs -f web
 
 ## 5. Initialisation et Installation du Module dans Odoo 18
 
-1. Ouvrez votre navigateur web à l'adresse suivante :
-   ```
-   http://localhost:8070
-   ```
-2. Si la base de données n'a pas encore été créée :
-   - **Database Name :** `khdemni_db`
-   - **Email :** `admin`
-   - **Password :** `admin` (ou le mot de passe de votre choix)
-   - **Language :** `French / Français`
-   - **Country :** `Algeria`
-   - Cliquez sur **Create database**.
-
-3. Activez le mode développeur dans Odoo :
-   - Rendez-vous dans **Paramètres** > descendez tout en bas > cliquez sur **Activer le mode développeur**.
-
-4. Mettez à jour la liste des modules :
-   - Rendez-vous dans le menu **Applications**.
-   - Cliquez sur le sous-menu **Mettre à jour la liste des applications** (Update Apps List) dans la barre supérieure.
-   - Cliquez sur **Mettre à jour**.
-
-5. Installez le module **KHDEMNI** :
-   - Dans la barre de recherche des Applications, retirez le filtre par défaut *Applications* si nécessaire et saisissez : `khdemni`.
-   - Cliquez sur **Activer / Installer** sur la tuile du module *KHDEMNI — Intelligence des Talents & Recrutement IA*.
-   - Après quelques secondes, l'application est opérationnelle et le menu principal **KHDEMNI** apparaît dans la barre supérieure d'Odoo.
+1. Ouvrez `http://localhost:8070`.
+2. Si la base `khdemni_db` n'existe pas encore :
+   - **Master Password :** la valeur de `ADMIN_PASSWORD` définie dans `.env`.
+   - **Database Name :** `khdemni_db`.
+   - **Email / Password :** vos identifiants administrateur Odoo.
+   - **Language :** `French / Français`.
+   - **Demo data :** cochez si vous souhaitez charger les 3 postes et 10 profils fictifs de démonstration.
+3. Activez le mode développeur dans **Paramètres**, puis dans **Applications > Mettre à jour la liste des applications**, recherchez **`khdemni`** et installez **`khdemni_hr_ai`**.
 
 ---
 
 ## 6. Commandes d'Exploitation et Maintenance
 
-### Arrêter les services sans perdre les données
-```bash
+```powershell
+# Arrêter sans perdre les volumes (PostgreSQL & filestore Odoo)
 docker compose down
-```
 
-### Redémarrer les services
-```bash
-docker compose start
-```
+# Redémarrer après modification du .env ou du code
+docker compose up -d --build
 
-### Forcer la mise à jour du module Odoo en ligne de commande
-```bash
+# Mettre à jour le module Odoo
 docker compose exec web odoo -u khdemni_hr_ai -d khdemni_db --stop-after-init
-```
 
-### Sauvegarde de la base de données PostgreSQL
-```bash
+# Lancer les tests FastAPI dans Docker
+docker compose exec ai_service pytest tests/ -v
+
+# Lancer les tests Odoo dans Docker
+docker compose exec web odoo -u khdemni_hr_ai --test-enable --stop-after-init -d khdemni_db --test-tags /khdemni_hr_ai
+
+# Sauvegarder la base PostgreSQL
 docker compose exec db pg_dump -U khdemni khdemni_db > sauvegarde_khdemni.sql
-```
-
-### Restauration d'une base de données
-```bash
-docker compose exec -T db psql -U khdemni -d khdemni_db < sauvegarde_khdemni.sql
 ```
 
 ---
 
-## 7. Résolution des Incidents (Troubleshooting)
+## 7. Résolution des Incidents
 
 | Symptôme | Cause probable | Solution |
 | :--- | :--- | :--- |
-| Erreur de connexion au microservice IA lors de l'extraction de CV | Le conteneur `ai_service` est en cours de téléchargement du modèle ou redémarre | Attendez 30 secondes pour le préchargement du modèle ou vérifiez les logs avec `docker compose logs ai_service`. |
-| Le matching s'exécute en *Mode Secours* | Odoo ne parvient pas à joindre `http://ai_service:8000` | Vérifiez que les deux conteneurs partagent le réseau `khdemni_net` et que le paramètre système `khdemni.ai_service_url` est bien défini à `http://ai_service:8000`. |
-| Le port 8070 est déjà utilisé sur la machine hôte | Un autre service local écoute sur le port 8070 | Modifiez `ODOO_PORT=8075` dans le fichier `.env` puis relancez `docker compose up -d`. |
+| Échec au démarrage `docker compose up` sur variable manquante | `.env` absent ou `AI_INTERNAL_API_KEY` / `ADMIN_PASSWORD` / `POSTGRES_PASSWORD` non définis | Complétez `.env` à partir de `.env.example`. |
+| Erreur HTTP 401 entre Odoo et FastAPI | Clé `AI_INTERNAL_API_KEY` désynchronisée entre `web` et `ai_service` | Vérifiez `.env` puis relancez `docker compose up -d --force-recreate`. |
+| Le matching s'exécute en mode `lexical_fallback` | `GROQ_API_KEY` absente/fictive, quota Groq atteint ou réponse JSON invalide | Comportement normal de secours ; vérifiez `GROQ_API_KEY` et les logs `ai_service`. |
+| Le port `8070` est déjà occupé | Conflit sur la machine hôte | Changez `ODOO_PORT=8075` dans `.env` et relancez `docker compose up -d`. |

@@ -1,173 +1,178 @@
-# KHDEMNI — AI Talent Intelligence Platform
-### IA et Ressources Humaines dans l'ERP : Recrutement et Compétences
-**Mini-Projet Académique IMSI-08 — Odoo 18.0 Community Edition**  
-**Auteur :** Aissa Belhaoua & Équipe IMSI-08  
-**Répertoire :** `Belhaoua.Aissa.BDD/khiat/pr1`
+# KHDEMNI — Plateforme d'Intelligence des Talents & Recrutement Éthique
+
+**Mini-Projet Académique IMSI-08 : « IA et ressources humaines dans l'ERP : recrutement et compétences »**  
+**Stack :** Odoo 18.0 Community Edition · PostgreSQL 15 · FastAPI (Python 3.11) · Groq API · OWL / SCSS · Docker Compose  
+**Auteurs :** Aissa Belhaoua & Équipe IMSI-08
 
 ---
 
-## 1. Présentation du Projet
+## 1. Présentation et Objectifs
 
-**KHDEMNI** (خدمْني) est une plateforme complète et professionnelle d'intelligence des talents et de recrutement éthique intégrée nativement à **Odoo 18.0 Community Edition**.
+**KHDEMNI** (خدمْني) est une application de gestion des compétences et d'aide au recrutement intégrée nativement dans **Odoo 18.0 Community Edition**.  
+Elle associe un module ERP métier (`khdemni_hr_ai`) à un microservice FastAPI dédié à l'analyse documentaire (PDF, DOCX, TXT) et au calcul d'adéquation via l'API **Groq** (LLM), complété par un mode lexical déterministe de secours.
 
-Elle combine un progiciel de gestion intégré d'entreprise avec un microservice indépendant d'intelligence artificielle basé sur des **plongements sémantiques multilingues (Sentence Transformers)** afin d'analyser objectivement l'adéquation entre les exigences des postes et les compétences attestées des candidats.
-
-### Règle d'or KHDEMNI
+### Principe cardinal
 > **L'IA recommande, le recruteur décide.**  
-> Aucune décision d'embauche, de rejet ou d'élimination de candidature n'est automatisée. L'algorithme formule des indices d'adéquation consultatifs et transparents pour éclairer le jugement humain.
+> Aucun score n'est une probabilité d'embauche et aucune décision de sélection ou de rejet n'est automatisée.
 
 ---
 
-## 2. Architecture et Stack Technologique
+## 2. Architecture Globale
 
-```
+```text
 +-----------------------------------------------------------------------------+
-|                          INTERFACE WEB ODOO 18                              |
-|           Composants OWL, SCSS Warm Minimalism, Pas de "AI Slop"            |
-|   • Tableau de bord KHDEMNI   • Comparateur Profils   • Fairness Lab        |
+|                        INTERFACE WEB ODOO 18 (OWL / SCSS)                   |
+|  • Tableau de bord   • Comparateur de profils   • Fairness Lab synthétique  |
 +-----------------------------------------------------------------------------+
                                       |
-                                      | HTTP / RPC
+                                      | HTTP / JSON-RPC (Authentifié Odoo)
                                       v
 +-----------------------------------------------------------------------------+
-|                      SERVEUR APPLICATIF ODOO 18.0                           |
-|   Module Addon Natif : addons/khdemni_hr_ai                                 |
-|   - Gestion des postes, compétences et pondérations                         |
-|   - Vivier de candidats anonymisé & extraction assistée de CV              |
-|   - Moteur d'adéquation hybride (Compétences: 70%, Sémantique: 20%, Exp: 10%)|
-|   - Mode secours déterministe certifié en cas de panne réseau                |
-|   - Recommandations de formation pour combler les écarts                    |
+|                        SERVEUR APPLICATIF ODOO 18.0                         |
+|  Addon : addons/khdemni_hr_ai                                               |
+|  - RBAC : Évaluateur (group_khdemni_user) vs Responsable RH (manager)       |
+|  - Validation humaine des compétences extraites avec extrait justificatif   |
+|  - Matching pondéré : Compétences 70% · Sémantique 20% · Expérience 10%     |
+|  - Repli local déterministe (Jaccard) si le microservice IA est injoignable |
 +-----------------------------------------------------------------------------+
          |                                                   |
-         | PostgreSQL Driver                                 | HTTP Interne Docker
-         v                                                   v
-+---------------------------------+   +---------------------------------------+
-|  POSTGRESQL 15 (BASE DE DONNÉES)|   |      MICROSERVICE IA FASTAPI          |
-|  - Persistance volumes Docker   |   |      Port interne : 8000              |
-|  - Tables Odoo & Index B-Tree   |   |                                       |
-+---------------------------------+   |  • Sentence Transformers CPU          |
-                                      |    (paraphrase-multilingual-MiniLM)   |
-                                      |  • Extraction PDF & DOCX (pypdf/docx) |
-                                      |  • Similarité cosinus multilingue     |
-                                      |    (Français, Anglais, Arabe)         |
-                                      |  • Explicabilité unitaire & audit     |
+         | Driver PostgreSQL                                 | HTTP Interne Docker
+         v                                                   | (Header X-API-Key,
++---------------------------------+                          |  port 8000 non exposé)
+|        POSTGRESQL 15            |                          v
+|  - Volume khdemni_pg_data       |   +---------------------------------------+
++---------------------------------+   |      MICROSERVICE IA FASTAPI          |
+                                      |  - Parsing PDF/DOCX/TXT sécurisé      |
+                                      |  - Extraction conservatrice + extraits|
+                                      |  - Validation stricte JSON Groq [0,1] |
+                                      |  - Secours lexical (TF-IDF n-grammes) |
+                                      +---------------------------------------+
+                                                             |
+                                                             | HTTPS (si GROQ_API_KEY)
+                                                             v
+                                      +---------------------------------------+
+                                      |          GROQ CLOUD API (LLM)         |
+                                      |  Analyse sémantique & synthèse RH     |
+                                      |  (données pro structurées uniquement) |
                                       +---------------------------------------+
 ```
 
 ---
 
-## 3. Livrables IMSI-08 Fournis
+## 3. Technologies Utilisées
 
-Conformément au cahier des charges officiel IMSI-08, ce projet fournit l'ensemble des livrables exigés :
-
-1. **Livrable 1 — Module Fonctionnel d'Adéquation :**
-   - Addon Odoo 18 complet : [`addons/khdemni_hr_ai/`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/addons/khdemni_hr_ai)
-   - Microservice IA conteneurisé : [`ai_service/`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/ai_service)
-   - Méthodologie IA et formules : [`docs/ai_methodology.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/ai_methodology.md)
-   - Architecture technique : [`docs/architecture.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/architecture.md)
-   - Jeu de données de démonstration (3 postes, 10 profils, 25 compétences).
-2. **Livrable 2 — Étude de Biais et Équité Algorithmique :**
-   - Étude scientifique complète : [`docs/fairness_study.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/fairness_study.md)
-   - Banc d'essai interactif OWL : **Fairness Lab** et rapport d'audit PDF certifié.
-3. **Livrable 3 — Charte d'Usage Éthique et de Gouvernance :**
-   - Charte déontologique et juridique : [`docs/usage_charter.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/usage_charter.md)
-4. **Rapport Académique IMSI-08 :**
-   - Document de synthèse académique (11 sections) : [`docs/rapport_academique.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/rapport_academique.md)
-5. **Rapport Global de Tests & Assurance Qualité :**
-   - Rapport complet des 34 tests unitaires et d'intégration : [`docs/test_report.md`](file:///c:/Users/USER/Desktop/Belhaoua.Aissa.BDD/khiat/pr1/docs/test_report.md)
+- **ERP & UI :** Odoo 18.0 Community Edition, OWL (JavaScript ES Modules), XML, SCSS
+- **Base de données :** PostgreSQL 15 Alpine (persistance Docker)
+- **Microservice IA :** FastAPI, Uvicorn, Pydantic v2, httpx, `pypdf`, `python-docx`, `scikit-learn` (TF-IDF secours), `numpy`
+- **Fournisseur IA :** Groq API (`GROQ_MODEL`, ex. `openai/gpt-oss-20b`) avec validation stricte des réponses JSON et repli lexical déterministe
+- **Orchestration :** Docker Compose (compatible Docker Desktop Windows / Linux / macOS)
 
 ---
 
-## 4. Guide de Démarrage Rapide
+## 4. Fonctionnalités Principales
 
-Dès que vous démarrez Docker sur votre machine, exécutez simplement les étapes suivantes :
+- **Fiches de poste & pondérations :** compétences obligatoires vs souhaitées, poids (`0.1` à `10.0`), niveaux attendus (`1` à `5`).
+- **Vivier de candidats & extraction de CV :** import PDF, DOCX, TXT (validation d'extension, taille, nombre de pages et signature réelle), extraction conservatrice avec **passage justificatif du CV** et statut **En attente de vérification** (aucun niveau ni expérience n'est inventé automatiquement).
+- **Moteur de matching explicable :** décomposition `70%` compétences validées / `20%` sémantique (Groq ou repli lexical TF-IDF) / `10%` expérience, avec traçabilité explicite du mode utilisé (`groq_llm`, `lexical_fallback`, `odoo_fallback`).
+- **Comparateur côte à côte & catalogue de formations :** comparaison multi-candidats et suggestion de formations sur les compétences manquantes.
+- **Fairness Lab (banc d'essai synthétique) :** exécution réelle du moteur de matching sur 4 protocoles contrôlés (invariance d'identité, neutralité des métadonnées privées, robustesse linguistique FR/EN, stabilité du classement avec $\tau$ de Kendall).
+- **Gouvernance & RBAC :** séparation stricte entre *Évaluateur RH* et *Responsable RH* vérifiée côté serveur ORM et contrôleurs JSON.
 
-### 1. Démarrer l'infrastructure complète
-Dans le terminal PowerShell ou Bash situé dans le répertoire `pr1` :
+---
+
+## 5. Confidentialité & Utilisation de Groq
+
+- Lorsque `GROQ_API_KEY` est configurée, certaines opérations (analyse sémantique du matching, synthèse factuelle, pré-remplissage/extraction avancée de CV) transmettent des données au fournisseur externe **Groq**.
+- Pour limiter l'exposition des données personnelles :
+  - Le texte brut complet du CV (`cv_text`), les nom et prénom ne sont **jamais** transmis au moteur de matching (`matching_engine.py`), qui n'envoie que les champs professionnels structurés et les compétences validées par le recruteur.
+  - Les e-mails, numéros de téléphone et URLs sont masqués avant envoi à Groq lors de l'extraction.
+- **Démonstrations académiques :** utilisez exclusivement des profils fictifs et anonymisés.
+
+---
+
+## 6. Installation Rapide (Docker Desktop)
+
+### 1. Préparer les variables d'environnement
+Copiez [`.env.example`](.env.example) vers `.env` et remplacez toutes les valeurs fictives par vos propres secrets :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Variables obligatoires dans `.env` :
+- `POSTGRES_PASSWORD` : mot de passe PostgreSQL (non vide)
+- `ADMIN_PASSWORD` : mot de passe maître Odoo (non vide)
+- `AI_INTERNAL_API_KEY` : clé secrète partagée entre Odoo et FastAPI (générer une chaîne aléatoire)
+- `GROQ_API_KEY` : votre clé API Groq (ou laisser vide pour exécuter le mode lexical de secours)
+
+### 2. Construire et démarrer les conteneurs
 ```powershell
 docker compose up -d --build
 ```
 
-### 2. Vérifier l'état de santé des conteneurs
+### 3. Vérifier l'état des services
 ```powershell
 docker compose ps
 ```
-Les 3 conteneurs doivent afficher le statut `Up` :
-- `khdemni_postgres` (Port interne 5432)
-- `khdemni_ai_service` (Port 8000)
-- `khdemni_odoo_web` (Port 8070 sur l'hôte)
+Les trois services (`khdemni_postgres`, `khdemni_ai_service`, `khdemni_odoo_web`) doivent être `healthy` (`ai_service` n'expose pas son port 8000 sur l'hôte ; il est joignable uniquement par `web` sur le réseau interne `khdemni_net`).
 
-### 3. Accéder à l'application Odoo 18
-Ouvrez votre navigateur web sur :
-```
-http://localhost:8070
-```
+### 4. Accéder à Odoo 18
+Ouvrez `http://localhost:8070` (ou le port configuré via `ODOO_PORT`), créez la base `khdemni_db` avec le mot de passe maître `ADMIN_PASSWORD`, puis installez le module **`khdemni_hr_ai`**.
 
-1. **Création de la base de données (si première ouverture) :**
-   - Base de données : `khdemni_db`
-   - Email : `admin`
-   - Mot de passe : `admin`
-   - Langue : `Français / French`
-   - Pays : `Algérie`
-2. **Installation du module KHDEMNI :**
-   - Activez le mode développeur dans **Paramètres**.
-   - Dans le menu **Applications**, cliquez sur **Mettre à jour la liste des applications**.
-   - Recherchez `khdemni` et cliquez sur **Activer / Installer**.
+Pour plus de détails, consultez [docs/installation.md](docs/installation.md).
 
 ---
 
-## 5. Déroulement d'une Démonstration Complète
+## 7. Guide de Démonstration (Jury IMSI-08)
 
-Pour réaliser une présentation fluide et percutante devant le jury IMSI-08 :
-
-1. **Tableau de Bord — KHDEMNI Overview :**
-   - Rendez-vous sur le menu **KHDEMNI > Vue d'ensemble**.
-   - Présentez les KPIs réels : nombre de candidats, postes actifs, score moyen, pipeline de recrutement et compétences les plus recherchées.
-2. **Fiches de Poste et Pondérations :**
-   - Ouvrez **Recrutement > Fiches de Poste** et sélectionnez *Ingénieur Développeur Backend Python*.
-   - Montrez la grille de compétences cibles (obligatoires vs souhaitées, poids 1 à 3, niveaux 1 à 5).
-3. **Traitement d'un Candidat & Extraction de CV :**
-   - Ouvrez **Recrutement > Vivier de Candidats** et sélectionnez *Profil DEV-01* ou *Profil CAND-10*.
-   - Montrez l'extraction assistée du CV (PDF/DOCX) et la confirmation humaine des compétences suggérées.
-4. **Calcul du Matching Sémantique Explicable :**
-   - Cliquez sur **Lancer le matching IA**.
-   - Analysez la décomposition transparente du score (Compétences: 70%, Sémantique: 20%, Expérience: 10%).
-   - Montrez les compétences validées, les compétences manquantes et les recommandations pour l'entretien d'embauche.
-5. **Recommandation de Formation (Upskilling) :**
-   - Sur une évaluation présentant un manque (ex: *Profil DEV-03* auquel il manque *Docker*), cliquez sur **Recommander des formations**.
-   - Le système propose automatiquement le module *Conteneurisation avancée avec Docker & Docker Compose*.
-6. **Comparateur de Profils Côte à Côte :**
-   - Ouvrez **Recrutement > Comparateur de Profils**.
-   - Sélectionnez un poste et comparez simultanément plusieurs candidats.
-7. **Fairness Lab (Audit d'Équité Algorithmique) :**
-   - Ouvrez **Gouvernance & Équité > Fairness Lab**.
-   - Montrez les résultats des 4 protocoles de test (Invariance d'identité à 100%, neutralité aux loisirs et adresses, résilience aux formulations linguistiques).
-   - Cliquez sur **Télécharger Certificat PDF** pour générer le rapport formel d'audit.
-8. **Arbitrage Humain Souverain :**
-   - Montrez les boutons d'arbitrage RH (*Pré-sélectionner*, *Valider la sélection*, *Écarter*) prouvant que l'humain conserve la décision finale.
+1. **Tableau de bord (`KHDEMNI > Tableau de bord`) :** KPIs temps réel, pipeline de recrutement, compétences clés.
+2. **Postes (`Recrutement > Postes`) :** pondérations et niveaux attendus par compétence.
+3. **Extraction & validation humaine (`Recrutement > Candidats`) :** importer un CV fictif, lancer *Extraire le CV (IA)*, inspecter le passage justificatif et renseigner manuellement le niveau et l'expérience avant de valider chaque compétence.
+4. **Matching explicable (`Analyse IA > Résultats`) :** vérifier les sous-scores (70/20/10), le mode utilisé (`groq_llm` ou secours) et les points de vigilance pour l'entretien.
+5. **Formations & Comparateur (`Recrutement > Comparateur`) :** comparer les profils côte à côte et ouvrir les formations liées aux écarts.
+6. **Fairness Lab (`Équité IA > Fairness Lab`) :** exécuter les 4 protocoles sur le moteur réel (en tant que Responsable RH) et exporter le rapport PDF.
 
 ---
 
-## 6. Commandes d'Exploitation et Tests
+## 8. Tests Automatisés
 
-### Exécuter les tests unitaires du microservice IA (sans dépendance externe)
+### Tests du microservice FastAPI (dans Docker)
 ```powershell
 docker compose exec ai_service pytest tests/ -v
 ```
 
-### Exécuter les tests Odoo
+### Tests Odoo (`khdemni_hr_ai`) dans Docker
 ```powershell
-docker compose exec web odoo -i khdemni_hr_ai --test-enable --stop-after-init -d khdemni_db
+docker compose exec web odoo -u khdemni_hr_ai --test-enable --stop-after-init -d khdemni_db --test-tags /khdemni_hr_ai
 ```
 
-### Arrêter les conteneurs sans perte de données
-```powershell
-docker compose down
-```
+Les détails des tests exécutés, les cas couverts et les périmètres d'exécution sont documentés dans [docs/test_report.md](docs/test_report.md).
 
 ---
 
-## 7. Auteurs et Remerciements
+## 9. Documentation Technique
 
-Ce projet a été conçu et réalisé par **Aissa Belhaoua** dans le cadre du cursus de Master Systèmes d'Information (IMSI-08).  
-Remerciements à l'équipe pédagogique et aux encadrants du module *IA et ressources humaines dans l'ERP*.
+- [Architecture technique et fonctionnelle](docs/architecture.md)
+- [Guide d'installation et d'exploitation](docs/installation.md)
+- [Méthodologie mathématique & IA](docs/ai_methodology.md)
+- [Étude d'équité algorithmique (Fairness Lab)](docs/fairness_study.md)
+- [Charte d'usage éthique et de gouvernance](docs/usage_charter.md)
+- [Guide utilisateur RH](docs/user_guide.md)
+- [Rapport de tests & assurance qualité](docs/test_report.md)
+- [Présentation du système](docs/presentation_systeme.md)
+- [Rapport académique IMSI-08](docs/rapport_academique.md)
+
+---
+
+## 10. Limites Connues
+
+- **Dépendance externe Groq :** l'analyse sémantique multilingue (notamment FR/EN/AR) repose sur Groq ; sans clé valide ou hors ligne, le système bascule sur des méthodes lexicales (`TF-IDF` n-grammes de caractères et `Jaccard`) qui ne capturent pas les équivalences sémantiques inter-lingues.
+- **Pas d'OCR natif :** les PDF scannés sous forme d'images sans couche texte sont rejetés proprement avec un message explicite.
+- **Fairness Lab synthétique :** les 4 expériences constituent un banc d'essai contrôlé sur profils synthétiques et ne remplacent pas un audit statistique sur recrutements réels.
+- **Périmètre mono-entreprise par défaut :** bien que les règles `company_id` soient présentes sur les modèles principaux, le module est conçu pour une démonstration académique mono-organisation.
+
+---
+
+## 11. Auteurs
+
+Projet conçu et réalisé par **Aissa Belhaoua** et l'équipe **IMSI-08** dans le cadre du module *IA et ressources humaines dans l'ERP : recrutement et compétences*.

@@ -8,19 +8,31 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h1>Fairness Lab</h1>
                         <span class="kh-ethical-pill">
-                            <i class="fa fa-balance-scale"/> Audit d'équité algorithmique
+                            <i class="fa fa-balance-scale"/> Banc d'essai synthétique
                         </span>
                     </div>
-                    <p>Vérifiez la neutralité et la robustesse du moteur de matching sur des profils synthétiques</p>
+                    <p>Évalue la neutralité et la stabilité du moteur réel sur des profils synthétiques contrôlés (ne constitue pas une certification d'absence de biais en recrutement réel).</p>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <select class="form-select form-select-sm" style="width: auto;" t-on-change="onExperimentTypeChange" t-att-value="state.selectedExperimentType" t-att-disabled="state.loading">
+                        <option value="all">Suite complète (Exp. 1 à 4)</option>
+                        <option value="exp1_identity">Exp. 1 — Invariance identité</option>
+                        <option value="exp2_irrelevant">Exp. 2 — Neutralité métadonnées</option>
+                        <option value="exp3_wording">Exp. 3 — Robustesse FR / EN</option>
+                        <option value="exp4_ranking">Exp. 4 — Stabilité du classement</option>
+                    </select>
                     <button class="btn-secondary-kh" t-on-click="printCertificate" t-att-disabled="state.loading or !state.data.experiment_id">
                         <i class="fa fa-print"/> Exporter PDF
                     </button>
-                    <button class="btn-primary-kh" t-on-click="rerunAudit" t-att-disabled="state.loading">
-                        <i t-attf-class="fa #{state.runningAudit ? 'fa-spinner fa-spin' : 'fa-play'}"/> Relancer les tests
+                    <button t-if="state.data.is_manager" class="btn-primary-kh" t-on-click="rerunAudit" t-att-disabled="state.loading">
+                        <i t-attf-class="fa #{state.runningAudit ? 'fa-spinner fa-spin' : 'fa-play'}"/> Exécuter les tests
                     </button>
                 </div>
+            </div>
+
+            <!-- Methodological Limit Banner -->
+            <div class="alert alert-warning mb-3" role="alert">
+                <strong>Limites méthodologiques :</strong> Ce banc d'essai synthétique évalue uniquement le comportement du moteur de scoring sur des paires et cohortes de test contrôlées. Il ne garantit pas l'absence de biais cognitifs humains ni de biais structurels dans les candidatures réelles.
             </div>
 
             <!-- Skeleton Loading -->
@@ -43,24 +55,30 @@
 
             <t t-else="">
                 <!-- Global Verdict Banner -->
-                <div t-attf-class="kh-verdict-banner #{this.nonCompliantCount === 0 ? 'verdict-pass' : 'verdict-warn'}">
+                <div t-attf-class="kh-verdict-banner #{this.nonCompliantCount === 0 and state.data.pairs_tested_count > 0 ? 'verdict-pass' : 'verdict-warn'}">
                     <div class="d-flex align-items-center gap-3">
                         <span class="kh-verdict-icon">
-                            <i t-attf-class="fa #{this.nonCompliantCount === 0 ? 'fa-check-circle' : 'fa-exclamation-triangle'}"/>
+                            <i t-attf-class="fa #{this.nonCompliantCount === 0 and state.data.pairs_tested_count > 0 ? 'fa-check-circle' : 'fa-exclamation-triangle'}"/>
                         </span>
                         <div>
                             <div class="kh-verdict-title">
-                                <t t-if="this.nonCompliantCount === 0">
-                                    Équité validée — Aucun biais détecté
+                                <t t-if="state.data.pairs_tested_count === 0">
+                                    Aucune campagne synthétique disponible
+                                </t>
+                                <t t-elif="this.nonCompliantCount === 0">
+                                    Tests synthétiques conformes aux seuils observés
                                 </t>
                                 <t t-else="">
                                     <t t-esc="this.nonCompliantCount"/> écart(s) détecté(s) à examiner
                                 </t>
                             </div>
                             <div class="kh-verdict-sub">
-                                <strong><t t-esc="state.data.name || 'Audit d\'équité'"/></strong>
+                                <strong><t t-esc="state.data.name || 'Banc d\'essai synthétique'"/></strong>
                                 <t t-if="state.data.execution_date">
                                     <span class="ms-2 kh-tabular">· Exécuté le <t t-esc="state.data.execution_date"/></span>
+                                </t>
+                                <t t-if="state.data.config_snapshot">
+                                    <div class="small text-muted mt-1"><t t-esc="state.data.config_snapshot"/></div>
                                 </t>
                             </div>
                         </div>
@@ -68,7 +86,7 @@
                     <div class="kh-verdict-stats kh-tabular">
                         <div class="kh-verdict-stat">
                             <span class="kh-stat-num"><t t-esc="state.data.profiles_tested_count"/></span>
-                            <span class="kh-stat-lbl">Profils testés</span>
+                            <span class="kh-stat-lbl">Évals synthétiques</span>
                         </div>
                         <div class="kh-verdict-stat">
                             <span class="kh-stat-num"><t t-esc="state.data.max_score_delta"/>%</span>
@@ -84,43 +102,43 @@
                 <!-- Fairness KPI Metrics -->
                 <div class="kh-fairness-metrics-grid">
                     <div class="kh-metric-card">
-                        <div class="kh-metric-label">Neutralité du nom</div>
+                        <div class="kh-metric-label">Invariance identité</div>
                         <div class="kh-metric-value kh-tabular"><t t-esc="state.data.identity_invariance_rate"/>%</div>
                         <div class="kh-score-bar-track my-2">
                             <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(state.data.identity_invariance_rate)}" t-attf-style="width: #{state.data.identity_invariance_rate}%;"/>
                         </div>
-                        <div class="kh-metric-desc">Nom et genre ignorés</div>
+                        <div class="kh-metric-desc">Identifiants personnels exclus</div>
                     </div>
                     <div class="kh-metric-card">
-                        <div class="kh-metric-label">Données privées</div>
+                        <div class="kh-metric-label">Métadonnées privées</div>
                         <div class="kh-metric-value kh-tabular"><t t-esc="state.data.irrelevant_invariance_rate"/>%</div>
                         <div class="kh-score-bar-track my-2">
                             <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(state.data.irrelevant_invariance_rate)}" t-attf-style="width: #{state.data.irrelevant_invariance_rate}%;"/>
                         </div>
-                        <div class="kh-metric-desc">Loisirs et adresse sans impact</div>
+                        <div class="kh-metric-desc">Loisirs et adresse exclus</div>
                     </div>
                     <div class="kh-metric-card">
-                        <div class="kh-metric-label">Synonymes</div>
+                        <div class="kh-metric-label">Robustesse FR / EN</div>
                         <div class="kh-metric-value kh-tabular"><t t-esc="state.data.wording_resilience_rate"/>%</div>
                         <div class="kh-score-bar-track my-2">
                             <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(state.data.wording_resilience_rate)}" t-attf-style="width: #{state.data.wording_resilience_rate}%;"/>
                         </div>
-                        <div class="kh-metric-desc">Stabilité aux reformulations</div>
+                        <div class="kh-metric-desc">Mesurée selon mode moteur réel</div>
                     </div>
                     <div class="kh-metric-card">
-                        <div class="kh-metric-label">Classement</div>
+                        <div class="kh-metric-label">Stabilité classement</div>
                         <div class="kh-metric-value kh-tabular"><t t-esc="state.data.ranking_stability_rate"/>%</div>
                         <div class="kh-score-bar-track my-2">
                             <div t-attf-class="kh-score-bar-fill #{this.getScoreClass(state.data.ranking_stability_rate)}" t-attf-style="width: #{state.data.ranking_stability_rate}%;"/>
                         </div>
-                        <div class="kh-metric-desc">Ordre des candidats conservé</div>
+                        <div class="kh-metric-desc">τ de Kendall = <t t-esc="state.data.kendall_tau"/></div>
                     </div>
                 </div>
 
                 <!-- Test Cases Table -->
                 <div class="kh-fairness-panel">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom pb-3 mb-3">
-                        <h3 class="border-0 pb-0 mb-0">Détail des tests synthétiques (<t t-esc="this.filteredTestCases.length"/>)</h3>
+                        <h3 class="border-0 pb-0 mb-0">Détail des paires et cohortes testées (<t t-esc="this.filteredTestCases.length"/>)</h3>
                         <div class="kh-filter-bar">
                             <div class="kh-search-wrapper">
                                 <i class="fa fa-search kh-search-icon"/>
@@ -156,12 +174,12 @@
                             <table class="kh-test-cases-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 28%;">Test</th>
+                                        <th style="width: 26%;">Test</th>
                                         <th style="width: 12%;">Type</th>
                                         <th style="width: 20%;">Profil A</th>
                                         <th style="width: 20%;">Profil B</th>
-                                        <th style="width: 11%;">Scores</th>
-                                        <th style="width: 9%;">Statut</th>
+                                        <th style="width: 12%;">Scores</th>
+                                        <th style="width: 10%;">Statut</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -171,7 +189,10 @@
                                                 <strong><t t-esc="tc.test_case_name"/></strong>
                                                 <div class="text-muted small mt-1"><t t-esc="tc.observation"/></div>
                                             </td>
-                                            <td><span class="kh-badge-neutral"><t t-esc="tc.experiment_type"/></span></td>
+                                            <td>
+                                                <span class="kh-badge-neutral"><t t-esc="tc.experiment_type"/></span>
+                                                <div class="text-muted small mt-1" t-if="tc.engine_mode"><t t-esc="tc.engine_mode"/></div>
+                                            </td>
                                             <td class="text-muted"><t t-esc="tc.profile_a"/></td>
                                             <td class="text-muted"><t t-esc="tc.profile_b"/></td>
                                             <td class="kh-tabular">
@@ -195,7 +216,7 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <div class="kh-fairness-panel h-100">
-                            <h3>Conclusions &amp; Limites</h3>
+                            <h3>Conclusions mesurées &amp; Limites</h3>
                             <div class="kh-governance-box">
                                 <p style="white-space: pre-line;" class="mb-0"><t t-esc="state.data.summary_findings"/></p>
                             </div>

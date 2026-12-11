@@ -14,8 +14,8 @@ Fonctionnalités clés :
 ----------------------
 * Gestion des référentiels de compétences et des fiches de poste avec pondérations.
 * Gestion anonymisée et éthique des candidats et profils professionnels.
-* Extraction conservatively assistée de compétences depuis les CVs (PDF, DOCX).
-* Moteur de matching sémantique multilingue (Français, Anglais, Arabe) basé sur Sentence Transformers.
+* Extraction assistée de compétences depuis les CVs (PDF, DOCX, TXT) avec passage justificatif et validation humaine du niveau.
+* Moteur de matching hybride basé sur l'API Groq pour l'analyse sémantique et un repli lexical déterministe (TF-IDF / Jaccard) en mode hors ligne.
 * Algorithme de scoring transparent et explicable (Compétences, Sémantique, Expérience).
 * Recommandation de formations ciblées selon les écarts de compétences constatés.
 * Laboratoire d'audit d'équité algorithmique (Fairness Lab) : 4 expériences synthétiques.

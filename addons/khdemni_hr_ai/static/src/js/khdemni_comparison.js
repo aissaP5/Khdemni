@@ -17,6 +17,7 @@ export class KhdemniComparison extends Component {
             loading: true,
             updatingMatchId: null,
             selectedJobId: null,
+            isManager: false,
             sortBy: "overall_score",
             filterMode: "all",
             searchQuery: "",
@@ -37,6 +38,7 @@ export class KhdemniComparison extends Component {
             this.state.availableJobs = data.available_jobs || [];
             this.state.selectedJob = data.selected_job;
             this.state.candidates = data.candidates || [];
+            this.state.isManager = Boolean(data.is_manager);
             if (data.selected_job) {
                 this.state.selectedJobId = data.selected_job.id;
             }

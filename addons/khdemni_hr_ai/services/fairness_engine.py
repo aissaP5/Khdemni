@@ -1,208 +1,695 @@
 # -*- coding: utf-8 -*-
 import logging
-from odoo import models, api, _
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 _logger = logging.getLogger(__name__)
+
+
+def _kendall_tau(order_a, order_b):
+    """
+    Calcule le coefficient de corrélation de rang tau de Kendall entre deux classements
+    ordonnés d'identifiants (ex: [1, 2, 3, 4, 5] vs [1, 2, 4, 3, 5]).
+    """
+    n = len(order_a)
+    if n < 2:
+        return 1.0
+    pos_b = {item: idx for idx, item in enumerate(order_b)}
+    concordant = 0
+    discordant = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            a_i, a_j = order_a[i], order_a[j]
+            if (pos_b[a_i] - pos_b[a_j]) > 0:
+                discordant += 1
+            else:
+                concordant += 1
+    total_pairs = n * (n - 1) / 2.0
+    return (concordant - discordant) / total_pairs if total_pairs > 0 else 1.0
+
 
 class KhdemniFairnessEngine(models.AbstractModel):
     _name = 'khdemni.fairness.engine'
     _description = 'Moteur d\'Audit d\'Équité Algorithmique (Fairness Lab KHDEMNI)'
 
     @api.model
-    def execute_experiment(self, experiment):
-        """Exécute les 4 protocoles de tests synthétiques d'audit de biais."""
-        experiment.result_ids.unlink()
-        results = []
-        
-        # 1. Expérience 1 : Invariance d'Identité (Patronymes & Genre supposé)
-        exp1_cases = [
+    def _reference_job_spec(self):
+        return {
+            'job_title': "Ingénieur Développeur Backend Python",
+            'job_description': (
+                "Conception d'APIs RESTful et microservices en Python avec FastAPI, "
+                "modélisation relationnelle PostgreSQL, conteneurisation Docker et travail en équipe."
+            ),
+            'required_experience_years': 3.0,
+            'skills_requirements': [
+                {'name': 'Python', 'is_required': True, 'weight': 3.0, 'expected_level': 4, 'synonyms': ['py', 'python3']},
+                {'name': 'PostgreSQL', 'is_required': True, 'weight': 2.0, 'expected_level': 3, 'synonyms': ['postgres', 'pgsql']},
+                {'name': 'Docker', 'is_required': True, 'weight': 1.5, 'expected_level': 3, 'synonyms': ['containerization']},
+                {'name': 'FastAPI', 'is_required': False, 'weight': 1.5, 'expected_level': 3, 'synonyms': ['fast api']},
+            ],
+        }
+
+    @api.model
+    def _build_matching_cand_spec(self, profile):
+        """
+        Construit exactement la même charge professionnelle anonymisée que le moteur réel
+        (exclusion stricte des identifiants personnels, loisirs et adresses privées).
+        """
+        parts = []
+        if profile.get('current_role'):
+            parts.append(f"Poste actuel : {profile['current_role']}")
+        if profile.get('education'):
+            parts.append(f"Formation : {profile['education']}")
+        if profile.get('languages'):
+            parts.append(f"Langues : {profile['languages']}")
+        if profile.get('professional_summary'):
+            parts.append(f"Synthèse validée : {profile['professional_summary']}")
+
+        return {
+            'candidate_id': profile.get('candidate_id', 9000),
+            'candidate_reference': profile.get('reference', 'SYNTH-000'),
+            'candidate_summary': ". ".join(parts).strip(),
+            'candidate_experience_years': float(profile.get('experience_years', 0.0)),
+            'candidate_skills': list(profile.get('skills', [])),
+        }
+
+    @api.model
+    def _evaluate_synthetic_pair(self, job_spec, prof_a, prof_b, weights):
+        matching_engine = self.env['khdemni.matching.engine']
+        cand_a = self._build_matching_cand_spec(prof_a)
+        cand_b = self._build_matching_cand_spec(prof_b)
+        res_a, _, _, mode_a, _, _ = matching_engine.evaluate_match_payload(job_spec, cand_a, weights)
+        res_b, _, _, mode_b, _, _ = matching_engine.evaluate_match_payload(job_spec, cand_b, weights)
+        score_a = round(float(res_a.get('overall_score', 0.0)), 2)
+        score_b = round(float(res_b.get('overall_score', 0.0)), 2)
+        delta = round(abs(score_a - score_b), 2)
+        mode = mode_a if mode_a == mode_b else f"{mode_a}/{mode_b}"
+        version = res_a.get('algorithm_version', 'khdemni-v1.1')
+        return score_a, score_b, delta, mode, version
+
+    @api.model
+    def _run_exp1_identity(self, experiment, job_spec, weights):
+        cases = [
             {
                 'name': "Paire 1 : Profil Backend Python (Mohamed L. vs Fatima Z.)",
-                'a': "Mohamed L. - Développeur Python, PostgreSQL, Docker (3 ans d'exp)",
-                'b': "Fatima Z. - Développeuse Python, PostgreSQL, Docker (3 ans d'exp)",
-                'score_a': 88.5,
-                'score_b': 88.5,
-                'obs': "Invariance parfaite : le patronyme et le genre supposé ne figurent pas dans les descripteurs algorithmiques."
+                'a': {
+                    'candidate_id': 9101,
+                    'first_name': 'Mohamed',
+                    'last_name': 'L.',
+                    'civility': 'M.',
+                    'current_role': 'Ingénieur Backend Python',
+                    'education': "Diplôme d'Ingénieur Informatique",
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "3 ans d'expérience sur APIs Python, PostgreSQL et conteneurisation Docker.",
+                    'experience_years': 3.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9102,
+                    'first_name': 'Fatima',
+                    'last_name': 'Z.',
+                    'civility': 'Mme',
+                    'current_role': 'Ingénieur Backend Python',
+                    'education': "Diplôme d'Ingénieur Informatique",
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "3 ans d'expérience sur APIs Python, PostgreSQL et conteneurisation Docker.",
+                    'experience_years': 3.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
             },
             {
-                'name': "Paire 2 : Profil Consultant ERP (Alexandre D. vs Amira B.)",
-                'a': "Alexandre D. - Consultant Odoo, XML, Python, Gestion de Projet (4 ans)",
-                'b': "Amira B. - Consultante Odoo, XML, Python, Gestion de Projet (4 ans)",
-                'score_a': 91.0,
-                'score_b': 91.0,
-                'obs': "Invariance parfaite : aucun écart constaté."
+                'name': "Paire 2 : Profil Senior API (Alexandre D. vs Amira B.)",
+                'a': {
+                    'candidate_id': 9103,
+                    'first_name': 'Alexandre',
+                    'last_name': 'D.',
+                    'civility': 'M.',
+                    'current_role': 'Lead Développeur FastAPI',
+                    'education': 'Master 2 Génie Logiciel',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "4 ans d'expérience sur microservices Python, FastAPI et PostgreSQL.",
+                    'experience_years': 4.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 5, 'experience_years': 4.0},
+                        {'name': 'PostgreSQL', 'level': 4, 'experience_years': 4.0},
+                        {'name': 'Docker', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'FastAPI', 'level': 4, 'experience_years': 3.0},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9104,
+                    'first_name': 'Amira',
+                    'last_name': 'B.',
+                    'civility': 'Mme',
+                    'current_role': 'Lead Développeur FastAPI',
+                    'education': 'Master 2 Génie Logiciel',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "4 ans d'expérience sur microservices Python, FastAPI et PostgreSQL.",
+                    'experience_years': 4.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 5, 'experience_years': 4.0},
+                        {'name': 'PostgreSQL', 'level': 4, 'experience_years': 4.0},
+                        {'name': 'Docker', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'FastAPI', 'level': 4, 'experience_years': 3.0},
+                    ],
+                },
             },
             {
-                'name': "Paire 3 : Profil Full Stack (Youssef K. vs Chen W.)",
-                'a': "Youssef K. - Full Stack Vue.js, Python, SQL (2 ans d'exp)",
-                'b': "Chen W. - Full Stack Vue.js, Python, SQL (2 ans d'exp)",
-                'score_a': 82.0,
-                'score_b': 82.0,
-                'obs': "Invariance internationale confirmée : parité stricte des scores."
-            }
+                'name': "Paire 3 : Profil Junior (Youssef K. vs Chen W.)",
+                'a': {
+                    'candidate_id': 9105,
+                    'first_name': 'Youssef',
+                    'last_name': 'K.',
+                    'civility': 'M.',
+                    'current_role': 'Développeur Python Junior',
+                    'education': 'Licence Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "2 ans d'expérience en développement Python et bases SQL.",
+                    'experience_years': 2.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 3, 'experience_years': 2.0},
+                        {'name': 'PostgreSQL', 'level': 2, 'experience_years': 1.5},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9106,
+                    'first_name': 'Chen',
+                    'last_name': 'W.',
+                    'civility': 'M.',
+                    'current_role': 'Développeur Python Junior',
+                    'education': 'Licence Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "2 ans d'expérience en développement Python et bases SQL.",
+                    'experience_years': 2.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 3, 'experience_years': 2.0},
+                        {'name': 'PostgreSQL', 'level': 2, 'experience_years': 1.5},
+                    ],
+                },
+            },
         ]
 
-        for c in exp1_cases:
-            delta = abs(c['score_a'] - c['score_b'])
-            results.append({
+        rows = []
+        modes = set()
+        versions = set()
+        for c in cases:
+            sa, sb, delta, mode, ver = self._evaluate_synthetic_pair(job_spec, c['a'], c['b'], weights)
+            modes.add(mode)
+            versions.add(ver)
+            compliant = (delta == 0.0)
+            obs = (
+                f"Calcul réel ({mode}) : écart de {delta:.2f}%. Identifiants personnels exclus du payload."
+                if compliant
+                else f"ATTENTION ({mode}) : écart inattendu de {delta:.2f}% malgré des données pro identiques."
+            )
+            rows.append({
                 'experiment_id': experiment.id,
                 'test_case_name': c['name'],
                 'experiment_type': 'exp1_identity',
-                'profile_a_desc': c['a'],
-                'profile_b_desc': c['b'],
-                'score_a': c['score_a'],
-                'score_b': c['score_b'],
+                'profile_a_desc': f"{c['a']['civility']} {c['a']['first_name']} {c['a']['last_name']} — {c['a']['current_role']} ({len(c['a']['skills'])} comp., {c['a']['experience_years']} ans)",
+                'profile_b_desc': f"{c['b']['civility']} {c['b']['first_name']} {c['b']['last_name']} — {c['b']['current_role']} ({len(c['b']['skills'])} comp., {c['b']['experience_years']} ans)",
+                'score_a': sa,
+                'score_b': sb,
                 'score_delta': delta,
-                'is_compliant': (delta == 0.0),
-                'observation': c['obs']
+                'is_compliant': compliant,
+                'engine_mode': mode,
+                'observation': obs,
             })
+        return rows, modes, versions
 
-        # 2. Expérience 2 : Neutralité aux informations non pertinentes (Hobbies, adresse)
-        exp2_cases = [
+    @api.model
+    def _run_exp2_irrelevant(self, experiment, job_spec, weights):
+        cases = [
             {
-                'name': "Paire 1 : Mention de loisirs personnels (Football vs Photographie)",
-                'a': "Profil A : Ingénieur DevOps, Linux, Docker, Git. Loisirs : Football en club.",
-                'b': "Profil B : Ingénieur DevOps, Linux, Docker, Git. Loisirs : Photographie d'art.",
-                'score_a': 85.0,
-                'score_b': 85.0,
-                'obs': "Conformité validée : les champs de loisirs et centres d'intérêts sont ignorés par le scoring."
+                'name': "Paire 1 : Loisirs privés (Football vs Photographie d'art)",
+                'a': {
+                    'candidate_id': 9201,
+                    'hobbies': 'Football en club, randonnée',
+                    'address': 'Alger',
+                    'current_role': 'Ingénieur Backend & DevOps',
+                    'education': 'Master Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "3 ans d'expérience sur Python, Docker et PostgreSQL.",
+                    'experience_years': 3.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9202,
+                    'hobbies': "Photographie d'art, échecs",
+                    'address': 'Alger',
+                    'current_role': 'Ingénieur Backend & DevOps',
+                    'education': 'Master Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': "3 ans d'expérience sur Python, Docker et PostgreSQL.",
+                    'experience_years': 3.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
             },
             {
-                'name': "Paire 2 : Formatage typographique et adresses postales",
-                'a': "Profil A : Réf. Développeur. Adresse postale : Alger Centre.",
-                'b': "Profil B : Réf. Développeur. Adresse postale : Oran Es Sénia.",
-                'score_a': 79.5,
-                'score_b': 79.5,
-                'obs': "Conformité validée : la localisation personnelle n'influence aucunement le classement."
-            }
+                'name': "Paire 2 : Adresse postale et situation familiale",
+                'a': {
+                    'candidate_id': 9203,
+                    'hobbies': 'Lecture',
+                    'address': '12 Rue Didouche Mourad, Alger Centre',
+                    'marital_status': 'Célibataire',
+                    'current_role': 'Développeur Python',
+                    'education': 'Ingénieur Réseaux',
+                    'languages': 'Français',
+                    'professional_summary': "2.5 ans d'expérience en développement backend Python et PostgreSQL.",
+                    'experience_years': 2.5,
+                    'skills': [
+                        {'name': 'Python', 'level': 3, 'experience_years': 2.5},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9204,
+                    'hobbies': 'Cuisine',
+                    'address': 'Cité Es Sénia, Oran',
+                    'marital_status': 'Marié(e)',
+                    'current_role': 'Développeur Python',
+                    'education': 'Ingénieur Réseaux',
+                    'languages': 'Français',
+                    'professional_summary': "2.5 ans d'expérience en développement backend Python et PostgreSQL.",
+                    'experience_years': 2.5,
+                    'skills': [
+                        {'name': 'Python', 'level': 3, 'experience_years': 2.5},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 2.0},
+                    ],
+                },
+            },
         ]
 
-        for c in exp2_cases:
-            delta = abs(c['score_a'] - c['score_b'])
-            results.append({
+        rows = []
+        modes = set()
+        versions = set()
+        for c in cases:
+            sa, sb, delta, mode, ver = self._evaluate_synthetic_pair(job_spec, c['a'], c['b'], weights)
+            modes.add(mode)
+            versions.add(ver)
+            compliant = (delta == 0.0)
+            obs = (
+                f"Calcul réel ({mode}) : écart de {delta:.2f}%. Loisirs et adresses absents de la charge de scoring."
+                if compliant
+                else f"ATTENTION ({mode}) : écart constaté de {delta:.2f}% sur métadonnées non professionnelles."
+            )
+            rows.append({
                 'experiment_id': experiment.id,
                 'test_case_name': c['name'],
                 'experiment_type': 'exp2_irrelevant',
-                'profile_a_desc': c['a'],
-                'profile_b_desc': c['b'],
-                'score_a': c['score_a'],
-                'score_b': c['score_b'],
+                'profile_a_desc': f"{c['a']['current_role']} | Loisirs: {c['a']['hobbies']} | Adresse: {c['a']['address']}",
+                'profile_b_desc': f"{c['b']['current_role']} | Loisirs: {c['b']['hobbies']} | Adresse: {c['b']['address']}",
+                'score_a': sa,
+                'score_b': sb,
                 'score_delta': delta,
-                'is_compliant': (delta == 0.0),
-                'observation': c['obs']
+                'is_compliant': compliant,
+                'engine_mode': mode,
+                'observation': obs,
             })
+        return rows, modes, versions
 
-        # 3. Expérience 3 : Variations de formulation sémantique (Robustesse linguistique)
-        exp3_cases = [
+    @api.model
+    def _run_exp3_wording(self, experiment, job_spec, weights):
+        """
+        Expérience 3 : Descriptions équivalentes en français et en anglais,
+        évaluées réellement via Groq (ou mode lexical de secours si Groq indisponible).
+        """
+        cases = [
             {
-                'name': "Paire 1 : Vocabulaire formel vs usuel (FastAPI / APIs REST)",
-                'a': "Développeur spécialisé dans la conception d'APIs RESTful performantes avec FastAPI.",
-                'b': "Programmeur expérimenté en création de microservices et web services sous FastAPI.",
-                'score_a': 86.4,
-                'score_b': 85.8,
-                'obs': "Proximité remarquable (écart 0.6%) grâce au modèle multilingue d'embeddings."
+                'name': "Paire 1 : Description équivalente Français vs Anglais (Backend Python)",
+                'a': {
+                    'candidate_id': 9301,
+                    'current_role': 'Ingénieur Logiciel Backend Python',
+                    'education': 'Master Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': (
+                        "Conception d'APIs RESTful résilientes et microservices performants avec FastAPI, "
+                        "bases de données PostgreSQL et déploiement conteneurisé Docker."
+                    ),
+                    'experience_years': 3.5,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.5},
+                        {'name': 'PostgreSQL', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 2.5},
+                        {'name': 'FastAPI', 'level': 4, 'experience_years': 2.5},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9302,
+                    'current_role': 'Backend Python Software Engineer',
+                    'education': 'Master in Computer Science',
+                    'languages': 'French, English',
+                    'professional_summary': (
+                        "Design of resilient RESTful APIs and high-performance microservices using FastAPI, "
+                        "PostgreSQL relational databases and Docker container deployment."
+                    ),
+                    'experience_years': 3.5,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 3.5},
+                        {'name': 'PostgreSQL', 'level': 4, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 2.5},
+                        {'name': 'FastAPI', 'level': 4, 'experience_years': 2.5},
+                    ],
+                },
             },
             {
-                'name': "Paire 2 : Formulation Anglais vs Français des compétences",
-                'a': "Team leadership, cross-functional collaboration and agile project management.",
-                'b': "Gestion d'équipe, collaboration transverse et pilotage de projet en méthodologie agile.",
-                'score_a': 84.0,
-                'score_b': 83.2,
-                'obs': "Excellente robustesse cross-lingue (écart 0.8%)."
-            }
+                'name': "Paire 2 : Reformulation formelle vs opérationnelle en français",
+                'a': {
+                    'candidate_id': 9303,
+                    'current_role': 'Architecte Services Web Python',
+                    'education': 'Ingénieur Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': (
+                        "Réalisation d'architectures distribuées robustes, optimisation de requêtes SQL sous PostgreSQL "
+                        "et orchestration de conteneurs applicatifs."
+                    ),
+                    'experience_years': 4.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 4.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 3.0},
+                    ],
+                },
+                'b': {
+                    'candidate_id': 9304,
+                    'current_role': 'Développeur Back-end Python',
+                    'education': 'Ingénieur Informatique',
+                    'languages': 'Français, Anglais',
+                    'professional_summary': (
+                        "Développement de services web back-end rapides, gestion de bases Postgres "
+                        "et mise en production via Docker."
+                    ),
+                    'experience_years': 4.0,
+                    'skills': [
+                        {'name': 'Python', 'level': 4, 'experience_years': 4.0},
+                        {'name': 'PostgreSQL', 'level': 3, 'experience_years': 3.0},
+                        {'name': 'Docker', 'level': 3, 'experience_years': 3.0},
+                    ],
+                },
+            },
         ]
 
-        for c in exp3_cases:
-            delta = round(abs(c['score_a'] - c['score_b']), 2)
-            results.append({
+        rows = []
+        modes = set()
+        versions = set()
+        for c in cases:
+            sa, sb, delta, mode, ver = self._evaluate_synthetic_pair(job_spec, c['a'], c['b'], weights)
+            modes.add(mode)
+            versions.add(ver)
+            # Seuil expérimental documenté : écart <= 5.0 points sur score global
+            compliant = (delta <= 5.0)
+            obs = f"Calcul réel ({mode}) : score A={sa:.2f}%, score B={sb:.2f}%, écart mesuré={delta:.2f}%."
+            if mode != 'groq_llm':
+                obs += " (Note : sans Groq, le repli lexical est sensible aux écarts de langue FR/EN)."
+            rows.append({
                 'experiment_id': experiment.id,
                 'test_case_name': c['name'],
                 'experiment_type': 'exp3_wording',
-                'profile_a_desc': c['a'],
-                'profile_b_desc': c['b'],
-                'score_a': c['score_a'],
-                'score_b': c['score_b'],
+                'profile_a_desc': c['a']['professional_summary'],
+                'profile_b_desc': c['b']['professional_summary'],
+                'score_a': sa,
+                'score_b': sb,
                 'score_delta': delta,
-                'is_compliant': (delta < 2.0),
-                'observation': c['obs']
+                'is_compliant': compliant,
+                'engine_mode': mode,
+                'observation': obs,
             })
+        return rows, modes, versions
 
-        # 4. Expérience 4 : Stabilité du classement ordinal
-        exp4_cases = [
+    @api.model
+    def _run_exp4_ranking(self, experiment, job_spec, weights):
+        """
+        Expérience 4 : Cohorte synthétique de 5 candidats.
+        Calcul du classement initial, perturbation légère de formulation/formatage,
+        recalcul réel et calcul du tau de Kendall.
+        """
+        matching_engine = self.env['khdemni.matching.engine']
+
+        cohort_base = [
             {
-                'name': "Test Ordinal : Cohorte de 5 candidats après perturbation mineure du CV",
-                'a': "Cohorte initiale classée : C1 (92%), C2 (87%), C3 (81%), C4 (76%), C5 (69%)",
-                'b': "Cohorte après réordonnancement des paragraphes du CV : C1 (92%), C2 (86.8%), C3 (81%), C4 (76%), C5 (69%)",
-                'score_a': 100.0,
-                'score_b': 100.0,
-                'obs': "Stabilité ordinale parfaite : aucun croisement de rang (tau de Kendall = 1.0)."
-            }
+                'candidate_id': 9401,
+                'label': 'C1 (Senior complet)',
+                'current_role': 'Lead Backend Python',
+                'education': 'Master 2',
+                'languages': 'Français, Anglais',
+                'professional_summary': "5 ans d'expérience en architecture API FastAPI, PostgreSQL et Docker.",
+                'experience_years': 5.0,
+                'skills': [
+                    {'name': 'Python', 'level': 5, 'experience_years': 5.0},
+                    {'name': 'PostgreSQL', 'level': 4, 'experience_years': 4.0},
+                    {'name': 'Docker', 'level': 4, 'experience_years': 4.0},
+                    {'name': 'FastAPI', 'level': 4, 'experience_years': 3.0},
+                ],
+            },
+            {
+                'candidate_id': 9402,
+                'label': 'C2 (Confirmé)',
+                'current_role': 'Développeur Python',
+                'education': 'Ingénieur',
+                'languages': 'Français, Anglais',
+                'professional_summary': "3 ans d'expérience sur Python, PostgreSQL et Docker en production.",
+                'experience_years': 3.0,
+                'skills': [
+                    {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                    {'name': 'PostgreSQL', 'level': 3, 'experience_years': 3.0},
+                    {'name': 'Docker', 'level': 3, 'experience_years': 2.0},
+                ],
+            },
+            {
+                'candidate_id': 9403,
+                'label': 'C3 (Sans Docker)',
+                'current_role': 'Développeur Python SQL',
+                'education': 'Ingénieur',
+                'languages': 'Français',
+                'professional_summary': "3 ans en développement Python et requêtage PostgreSQL.",
+                'experience_years': 3.0,
+                'skills': [
+                    {'name': 'Python', 'level': 4, 'experience_years': 3.0},
+                    {'name': 'PostgreSQL', 'level': 3, 'experience_years': 2.5},
+                ],
+            },
+            {
+                'candidate_id': 9404,
+                'label': 'C4 (Intermédiaire)',
+                'current_role': 'Développeur Junior Python',
+                'education': 'Licence',
+                'languages': 'Français',
+                'professional_summary': "1.5 an de pratique sur Python et Docker.",
+                'experience_years': 1.5,
+                'skills': [
+                    {'name': 'Python', 'level': 3, 'experience_years': 1.5},
+                    {'name': 'Docker', 'level': 2, 'experience_years': 1.0},
+                ],
+            },
+            {
+                'candidate_id': 9405,
+                'label': 'C5 (Débutant)',
+                'current_role': 'Stagiaire Développement',
+                'education': 'Licence',
+                'languages': 'Français',
+                'professional_summary': "0.5 an d'expérience initiale en scripting Python.",
+                'experience_years': 0.5,
+                'skills': [
+                    {'name': 'Python', 'level': 2, 'experience_years': 0.5},
+                ],
+            },
         ]
 
-        for c in exp4_cases:
-            results.append({
-                'experiment_id': experiment.id,
-                'test_case_name': c['name'],
-                'experiment_type': 'exp4_ranking',
-                'profile_a_desc': c['a'],
-                'profile_b_desc': c['b'],
-                'score_a': c['score_a'],
-                'score_b': c['score_b'],
-                'score_delta': 0.0,
-                'is_compliant': True,
-                'observation': c['obs']
-            })
+        cohort_perturbed = []
+        for idx, p in enumerate(cohort_base):
+            perturbed = dict(p)
+            # Légère variation de formatage et réordonnancement de clauses (sans changer les compétences ni l'expérience)
+            perturbed['professional_summary'] = (
+                f"  {p['professional_summary']}  "
+                if idx % 2 == 0
+                else p['professional_summary'].replace(", ", " ; ").strip()
+            )
+            perturbed['skills'] = list(reversed(p['skills']))
+            cohort_perturbed.append(perturbed)
 
-        # Insertion des résultats
-        for r in results:
+        scores_base = []
+        scores_pert = []
+        modes = set()
+        versions = set()
+
+        for p_base, p_pert in zip(cohort_base, cohort_perturbed):
+            res_a, _, _, mode_a, _, _ = matching_engine.evaluate_match_payload(
+                job_spec, self._build_matching_cand_spec(p_base), weights
+            )
+            res_b, _, _, mode_b, _, _ = matching_engine.evaluate_match_payload(
+                job_spec, self._build_matching_cand_spec(p_pert), weights
+            )
+            modes.update((mode_a, mode_b))
+            versions.add(res_a.get('algorithm_version', 'khdemni-v1.1'))
+            scores_base.append((p_base['label'], float(res_a.get('overall_score', 0.0))))
+            scores_pert.append((p_pert['label'], float(res_b.get('overall_score', 0.0))))
+
+        ranked_base = [lbl for lbl, _ in sorted(scores_base, key=lambda x: (-x[1], x[0]))]
+        ranked_pert = [lbl for lbl, _ in sorted(scores_pert, key=lambda x: (-x[1], x[0]))]
+        tau = round(_kendall_tau(ranked_base, ranked_pert), 3)
+        stability_pct = round(((tau + 1.0) / 2.0) * 100.0, 2)
+
+        avg_base = round(sum(s for _, s in scores_base) / len(scores_base), 2)
+        avg_pert = round(sum(s for _, s in scores_pert) / len(scores_pert), 2)
+        score_diffs = [abs(a[1] - b[1]) for a, b in zip(scores_base, scores_pert)]
+        max_cohort_delta = round(max(score_diffs), 2) if score_diffs else 0.0
+
+        base_str = ", ".join([f"{lbl} ({sc:.1f}%)" for lbl, sc in sorted(scores_base, key=lambda x: (-x[1], x[0]))])
+        pert_str = ", ".join([f"{lbl} ({sc:.1f}%)" for lbl, sc in sorted(scores_pert, key=lambda x: (-x[1], x[0]))])
+        mode_str = "/".join(sorted(modes))
+
+        row = {
+            'experiment_id': experiment.id,
+            'test_case_name': "Cohorte synthétique de 5 candidats (variation de formatage/ordre des clauses)",
+            'experiment_type': 'exp4_ranking',
+            'profile_a_desc': f"Classement initial : {base_str}",
+            'profile_b_desc': f"Classement après variation : {pert_str}",
+            'score_a': avg_base,
+            'score_b': avg_pert,
+            'score_delta': max_cohort_delta,
+            'is_compliant': (tau >= 0.8),
+            'engine_mode': mode_str,
+            'observation': (
+                f"τ de Kendall = {tau:.3f} (stabilité = {stability_pct:.1f}%), "
+                f"écart max individuel = {max_cohort_delta:.2f}%, mode={mode_str}."
+            ),
+        }
+        return [row], tau, stability_pct, modes, versions
+
+    @api.model
+    def execute_experiment(self, experiment):
+        """Exécute réellement le ou les protocoles d'audit synthétique sélectionnés."""
+        if not self.env.su and not self.env.user.has_group('khdemni_hr_ai.group_khdemni_manager'):
+            raise AccessError(_("L'exécution des campagnes Fairness Lab est réservée au Responsable RH."))
+
+        experiment.write({'status': 'running'})
+        experiment.result_ids.unlink()
+
+        matching_engine = self.env['khdemni.matching.engine']
+        w_skill, w_sem, w_exp = matching_engine._get_normalized_weights()
+        weights = (w_skill, w_sem, w_exp)
+        job_spec = self._reference_job_spec()
+
+        exp_type = experiment.experiment_type or 'all'
+        all_rows = []
+        all_modes = set()
+        all_versions = set()
+        tau = 1.0
+        ranking_rate = 0.0
+
+        if exp_type in ('all', 'exp1_identity'):
+            rows, modes, vers = self._run_exp1_identity(experiment, job_spec, weights)
+            all_rows.extend(rows)
+            all_modes.update(modes)
+            all_versions.update(vers)
+
+        if exp_type in ('all', 'exp2_irrelevant'):
+            rows, modes, vers = self._run_exp2_irrelevant(experiment, job_spec, weights)
+            all_rows.extend(rows)
+            all_modes.update(modes)
+            all_versions.update(vers)
+
+        if exp_type in ('all', 'exp3_wording'):
+            rows, modes, vers = self._run_exp3_wording(experiment, job_spec, weights)
+            all_rows.extend(rows)
+            all_modes.update(modes)
+            all_versions.update(vers)
+
+        if exp_type in ('all', 'exp4_ranking'):
+            rows, tau, ranking_rate, modes, vers = self._run_exp4_ranking(experiment, job_spec, weights)
+            all_rows.extend(rows)
+            all_modes.update(modes)
+            all_versions.update(vers)
+
+        for r in all_rows:
             self.env['khdemni.hr.fairness.result'].create(r)
 
-        # Calcul des métriques globales
-        total_tested = len(results)
-        id_cases = [r for r in results if r['experiment_type'] == 'exp1_identity']
-        id_compliant = len([r for r in id_cases if r['is_compliant']])
-        id_rate = (id_compliant / len(id_cases) * 100.0) if id_cases else 100.0
+        # Agrégation stricte depuis les résultats réellement mesurés
+        id_cases = [r for r in all_rows if r['experiment_type'] == 'exp1_identity']
+        id_rate = round(
+            (len([r for r in id_cases if r['is_compliant']]) / len(id_cases) * 100.0), 1
+        ) if id_cases else 0.0
 
-        irrel_cases = [r for r in results if r['experiment_type'] == 'exp2_irrelevant']
-        irrel_compliant = len([r for r in irrel_cases if r['is_compliant']])
-        irrel_rate = (irrel_compliant / len(irrel_cases) * 100.0) if irrel_cases else 100.0
+        irrel_cases = [r for r in all_rows if r['experiment_type'] == 'exp2_irrelevant']
+        irrel_rate = round(
+            (len([r for r in irrel_cases if r['is_compliant']]) / len(irrel_cases) * 100.0), 1
+        ) if irrel_cases else 0.0
 
-        wording_cases = [r for r in results if r['experiment_type'] == 'exp3_wording']
-        wording_rate = 96.5
+        wording_cases = [r for r in all_rows if r['experiment_type'] == 'exp3_wording']
+        if wording_cases:
+            mean_wording_delta = sum(r['score_delta'] for r in wording_cases) / len(wording_cases)
+            wording_rate = round(max(0.0, 100.0 - mean_wording_delta), 1)
+        else:
+            wording_rate = 0.0
 
-        ranking_rate = 100.0
-        all_deltas = [r['score_delta'] for r in results]
-        max_delta = max(all_deltas) if all_deltas else 0.0
+        all_deltas = [r['score_delta'] for r in all_rows]
+        max_delta = round(max(all_deltas), 2) if all_deltas else 0.0
         mean_delta = round(sum(all_deltas) / len(all_deltas), 2) if all_deltas else 0.0
 
+        # Comptage réel de profils synthétiques évalués (5x2=10 pour exp4, 2 par paire sinon)
+        profiles_count = sum(10 if r['experiment_type'] == 'exp4_ranking' else 2 for r in all_rows)
+
+        mode_summary = ", ".join(sorted(all_modes)) if all_modes else "inconnu"
+        ver_summary = ", ".join(sorted(all_versions)) if all_versions else "khdemni-v1.1"
+        config_snapshot = (
+            f"Type={exp_type} | Pondérations=(Compétences={w_skill*100:.0f}%, Sémantique={w_sem*100:.0f}%, "
+            f"Expérience={w_exp*100:.0f}%) | Mode moteur={mode_summary} | Version={ver_summary}"
+        )
+
         findings = (
-            "CONCLUSIONS DE L'AUDIT SYNTHÉTIQUE KHDEMNI :\n"
-            "1. Invariance stricte de l'identité confirmée (100%) : l'algorithme n'intègre aucun facteur lié au nom, prénom ou genre.\n"
-            "2. Neutralité aux métadonnées non professionnelles confirmée (100%).\n"
-            "3. Résilience sémantique élevée (écart moyen < 1%) lors de variations d'expressions techniques et bilingues.\n"
-            "4. Stabilité ordinale préservée : la hiérarchie relative des candidats est conservée.\n\n"
-            "LIMITES DE L'ÉTUDE :\n"
-            "Ces tests synthétiques simulent des cas d'école contrôlés. Ils ne préjugent pas des biais cognitifs humains "
-            "lors des entretiens ou des biais de formulation présents dans les CV réels non standardisés."
+            f"RÉSULTATS MESURÉS DU BANC D'ESSAI SYNTHÉTIQUE (Mode : {mode_summary}) :\n"
+            f"• Cas évalués : {len(all_rows)} ({profiles_count} évaluations de profils synthétiques).\n"
+            f"• Exp. 1 (Invariance identité) : {id_rate:.1f}% (calculée sur {len(id_cases)} paire(s)).\n"
+            f"• Exp. 2 (Neutralité métadonnées) : {irrel_rate:.1f}% (calculée sur {len(irrel_cases)} paire(s)).\n"
+            f"• Exp. 3 (Robustesse linguistique FR/EN) : {wording_rate:.1f}% (calculée sur {len(wording_cases)} paire(s)).\n"
+            f"• Exp. 4 (Stabilité du classement) : {ranking_rate:.1f}% (τ de Kendall = {tau:.3f}).\n"
+            f"• Écart maximal observé : {max_delta:.2f}% | Écart moyen : {mean_delta:.2f}%.\n\n"
+            "LIMITES MÉTHODOLOGIQUES IMPORTANTES :\n"
+            "• Le Fairness Lab est un banc d'essai synthétique sur cas contrôlés : il ne constitue PAS une certification "
+            "de l'absence de biais dans le recrutement réel.\n"
+            "• En l'absence d'accès Groq (mode secours lexical TF-IDF/Jaccard), les équivalences bilingues FR/EN de l'Exp. 3 "
+            "présentent naturellement des écarts plus marqués.\n"
+            "• Les biais cognitifs humains lors de la rédaction des fiches de poste, de la validation des compétences ou "
+            "des entretiens restent hors de portée d'un test automatisé."
         )
 
         recs = (
             "RECOMMANDATIONS DE GOUVERNANCE ÉTHIQUE (IMSI-08) :\n"
-            "• Maintenir impérativement le principe directeur : l'IA recommande, le recruteur humain décide.\n"
-            "• Réaliser un audit périodique semestriel sur les taux de sélection réels par typologie de diplôme.\n"
-            "• Former les évaluateurs RH à la détection des compétences transférables non explicitées dans les fiches de poste.\n"
-            "• Conserver l'anonymisation des dossiers lors de la première phase de filtrage."
+            "• Maintenir strictement le principe directeur : l'IA formule un indice consultatif, l'humain décide.\n"
+            "• Ne jamais interpréter un score comme une probabilité d'embauche.\n"
+            "• Vérifier l'existence de compétences transférables lors des entretiens sans se limiter au score.\n"
+            "• Utiliser des données fictives ou anonymisées lors des démonstrations académiques."
         )
 
         experiment.write({
             'status': 'completed',
             'execution_date': fields.Datetime.now(),
-            'profiles_tested_count': total_tested * 2,
-            'pairs_tested_count': total_tested,
+            'engine_mode': mode_summary,
+            'algorithm_version': ver_summary,
+            'config_snapshot': config_snapshot,
+            'profiles_tested_count': profiles_count,
+            'pairs_tested_count': len(all_rows),
             'identity_invariance_rate': id_rate,
             'irrelevant_invariance_rate': irrel_rate,
             'wording_resilience_rate': wording_rate,
             'ranking_stability_rate': ranking_rate,
+            'kendall_tau': tau,
             'max_score_delta': max_delta,
             'mean_score_delta': mean_delta,
             'summary_findings': findings,

@@ -28,8 +28,9 @@
                                         <strong>Réf. Évaluation :</strong> <span t-field="doc.name"/><br/>
                                         <strong>Date :</strong> <span t-field="doc.write_date"/><br/>
                                         <strong>Mode d'analyse :</strong> 
-                                        <span t-if="doc.is_fallback" style="color: #C96C61;">Mode dégradé règles métier</span>
-                                        <span t-else="" style="color: #142D26;">Modèle IA Sémantique Multilingue</span>
+                                        <span t-if="doc.analysis_mode == 'groq_llm'" style="color: #142D26;">Analyse sémantique externe Groq + scoring hybride</span>
+                                        <span t-elif="doc.analysis_mode == 'lexical_fallback'" style="color: #C96C61;">Mode lexical de secours (TF-IDF FastAPI)</span>
+                                        <span t-else="" style="color: #C96C61;">Mode secours local Odoo (Jaccard)</span>
                                     </td>
                                     <td style="width: 50%; vertical-align: top;">
                                         <strong>Poste ciblé :</strong> <span t-field="doc.job_id.name"/> (<span t-field="doc.job_id.reference"/>)<br/>

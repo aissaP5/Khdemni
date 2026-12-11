@@ -16,23 +16,31 @@ export class KhdemniFairnessLab extends Component {
         this.state = useState({
             loading: true,
             runningAudit: false,
+            selectedExperimentType: "all",
             typeFilter: "all",
             statusFilter: "all",
             searchQuery: "",
             data: {
                 experiment_id: null,
                 name: "",
+                experiment_type: "all",
                 execution_date: "",
+                engine_mode: "",
+                algorithm_version: "",
+                config_snapshot: "",
                 profiles_tested_count: 0,
-                identity_invariance_rate: 100.0,
-                irrelevant_invariance_rate: 100.0,
-                wording_resilience_rate: 96.5,
-                ranking_stability_rate: 100.0,
-                max_score_delta: 0.8,
-                mean_score_delta: 0.2,
+                pairs_tested_count: 0,
+                identity_invariance_rate: 0.0,
+                irrelevant_invariance_rate: 0.0,
+                wording_resilience_rate: 0.0,
+                ranking_stability_rate: 0.0,
+                kendall_tau: 0.0,
+                max_score_delta: 0.0,
+                mean_score_delta: 0.0,
                 summary_findings: "",
                 recommendations: "",
-                test_cases: []
+                test_cases: [],
+                is_manager: false
             }
         });
 
@@ -41,11 +49,15 @@ export class KhdemniFairnessLab extends Component {
         });
     }
 
-    async loadFairnessData() {
+    async loadFairnessData(experimentType = null) {
         this.state.loading = true;
         try {
-            const data = await rpc("/khdemni/fairness/data", {});
+            const payload = experimentType ? { experiment_type: experimentType } : {};
+            const data = await rpc("/khdemni/fairness/data", payload);
             this.state.data = data;
+            if (data.experiment_type) {
+                this.state.selectedExperimentType = data.experiment_type;
+            }
         } catch (error) {
             console.error("Error loading fairness lab data:", error);
             this.notification.add("Impossible de charger les données du Fairness Lab.", {
@@ -93,6 +105,10 @@ export class KhdemniFairnessLab extends Component {
         return "score-low";
     }
 
+    onExperimentTypeChange(ev) {
+        this.state.selectedExperimentType = ev.target.value;
+    }
+
     setTypeFilter(type) {
         this.state.typeFilter = type;
     }
@@ -112,23 +128,33 @@ export class KhdemniFairnessLab extends Component {
     }
 
     async rerunAudit() {
+        if (!this.state.data.is_manager) {
+            this.notification.add("Seul le Responsable RH peut exécuter le banc d'essai Fairness Lab.", {
+                type: "warning",
+            });
+            return;
+        }
         this.state.runningAudit = true;
         this.state.loading = true;
         try {
-            if (this.state.data.experiment_id) {
-                await this.orm.call(
-                    "khdemni.hr.fairness.experiment",
-                    "action_run_experiment",
-                    [[this.state.data.experiment_id]]
-                );
-            }
-            await this.loadFairnessData();
-            this.notification.add("Campagne d'audit d'équité réexécutée avec succès.", {
+            const expType = this.state.selectedExperimentType || "all";
+            const newId = await this.orm.create("khdemni.hr.fairness.experiment", [{
+                name: `Campagne synthétique (${expType})`,
+                experiment_type: expType,
+            }]);
+            const expId = Array.isArray(newId) ? newId[0] : newId;
+            await this.orm.call(
+                "khdemni.hr.fairness.experiment",
+                "action_run_experiment",
+                [[expId]]
+            );
+            await this.loadFairnessData(expType);
+            this.notification.add("Campagne d'audit synthétique exécutée sur le moteur réel.", {
                 type: "success",
             });
         } catch (error) {
             console.error("Error re-running fairness audit:", error);
-            this.notification.add("Erreur lors de l'exécution de l'audit.", {
+            this.notification.add("Erreur lors de l'exécution de l'audit (droits ou service).", {
                 type: "danger",
             });
         } finally {

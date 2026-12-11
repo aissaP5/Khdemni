@@ -8,13 +8,16 @@
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
                 <app data-string="KHDEMNI Talent" string="KHDEMNI Talent" name="khdemni_hr_ai">
-                    <block title="Microservice IA &amp; Moteur d'Embeddings" id="khdemni_ai_settings">
-                        <setting string="Microservice FastAPI" help="Adresse interne Docker ou externe du service d'analyse vectorielle et d'extraction de CV">
+                    <block title="Microservice IA &amp; Fournisseur Groq" id="khdemni_ai_settings">
+                        <div class="alert alert-info mb-3" role="alert">
+                            <strong>Avertissement confidentialité (Groq) :</strong> Lorsque la clé <code>GROQ_API_KEY</code> est configurée dans l'environnement Docker du microservice FastAPI, l'analyse sémantique et l'extraction avancée transmettent les données professionnelles structurées (sans nom ni CV brut complet) au fournisseur externe <strong>Groq</strong>. Utilisez exclusivement des profils fictifs pour les démonstrations académiques. L'authentification interne entre Odoo et FastAPI est configurée par la variable d'environnement <code>AI_INTERNAL_API_KEY</code>.
+                        </div>
+                        <setting string="Microservice FastAPI" help="Adresse interne Docker du service FastAPI d'analyse et d'extraction de CV">
                             <field name="khdemni_ai_service_url"/>
                         </setting>
                     </block>
                     <block title="Pondérations par Défaut du Matching" id="khdemni_weights_settings">
-                        <setting string="Pondérations de l'algorithme (Total = 100%)" help="Définissez l'importance relative de chaque critère d'adéquation">
+                        <setting string="Pondérations de l'algorithme (Total = 100%, valeurs >= 0)" help="Définissez l'importance relative de chaque critère d'adéquation">
                             <div class="content-group">
                                 <div class="row mt16">
                                     <label string="Compétences techniques (%)" for="khdemni_weight_skill" class="col-lg-5 o_light_label"/>

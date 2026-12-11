@@ -18,4 +18,78 @@
         <field name="implied_ids" eval="[(4, ref('group_khdemni_user'))]"/>
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
+
+    <!-- Record Rules : Cloisonnement multi-entreprise et périmètre d'accès -->
+    <record id="rule_khdemni_department_company" model="ir.rule">
+        <field name="name">KHDEMNI Département : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_department"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_job_company" model="ir.rule">
+        <field name="name">KHDEMNI Poste : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_job"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_candidate_company" model="ir.rule">
+        <field name="name">KHDEMNI Candidat : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_candidate"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_match_company" model="ir.rule">
+        <field name="name">KHDEMNI Évaluation : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_match"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_khdemni_fairness_company" model="ir.rule">
+        <field name="name">KHDEMNI Fairness Lab : multi-entreprise</field>
+        <field name="model_id" ref="model_khdemni_hr_fairness_experiment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Évaluateurs : lecture uniquement des postes ouverts (ou liés à leurs évaluations) -->
+    <record id="rule_khdemni_job_evaluator_read" model="ir.rule">
+        <field name="name">KHDEMNI Poste : évaluateur lecture postes actifs</field>
+        <field name="model_id" ref="model_khdemni_hr_job"/>
+        <field name="groups" eval="[(4, ref('group_khdemni_user'))]"/>
+        <field name="domain_force">[('active', '=', True)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_khdemni_job_manager_all" model="ir.rule">
+        <field name="name">KHDEMNI Poste : responsable RH accès complet</field>
+        <field name="model_id" ref="model_khdemni_hr_job"/>
+        <field name="groups" eval="[(4, ref('group_khdemni_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Fairness Lab : les évaluateurs ne voient que les campagnes terminées -->
+    <record id="rule_khdemni_fairness_evaluator_read" model="ir.rule">
+        <field name="name">KHDEMNI Fairness : évaluateur lecture audits terminés</field>
+        <field name="model_id" ref="model_khdemni_hr_fairness_experiment"/>
+        <field name="groups" eval="[(4, ref('group_khdemni_user'))]"/>
+        <field name="domain_force">[('status', '=', 'completed')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_khdemni_fairness_manager_all" model="ir.rule">
+        <field name="name">KHDEMNI Fairness : responsable RH accès complet</field>
+        <field name="model_id" ref="model_khdemni_hr_fairness_experiment"/>
+        <field name="groups" eval="[(4, ref('group_khdemni_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
 </odoo>

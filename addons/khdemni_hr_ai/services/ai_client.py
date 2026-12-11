@@ -3,10 +3,11 @@ import base64
 import io
 import json
 import logging
+import os
 import re
-import urllib.request
 import urllib.error
-from odoo import models, api
+import urllib.request
+from odoo import api, models
 
 _logger = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ _DEFAULT_LOCAL_TAXONOMY = [
     {"name": "Arabic", "category": "language", "synonyms": ["arabe", "arabic"]},
 ]
 
+
 class KhdemniAIClient(models.AbstractModel):
     _name = 'khdemni.ai.client'
     _description = 'Client HTTP Microservice IA KHDEMNI'
@@ -44,28 +46,55 @@ class KhdemniAIClient(models.AbstractModel):
         return self
 
     def _get_base_url(self):
-        url = self.env['ir.config_parameter'].sudo().get_param('khdemni.ai_service_url', 'http://ai_service:8000')
-        return url.rstrip('/')
+        url = self.env['ir.config_parameter'].sudo().get_param(
+            'khdemni.ai_service_url',
+            os.environ.get('AI_INTERNAL_URL', 'http://ai_service:8000'),
+        )
+        return (url or 'http://ai_service:8000').rstrip('/')
 
-    def _post(self, endpoint, payload, timeout=12):
+    def _get_internal_api_key(self):
+        env_key = os.environ.get('AI_INTERNAL_API_KEY', '').strip()
+        if env_key:
+            return env_key
+        return (self.env['ir.config_parameter'].sudo().get_param('khdemni.ai_internal_api_key', '') or '').strip()
+
+    def _build_headers(self):
+        headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
+        api_key = self._get_internal_api_key()
+        if api_key:
+            headers['X-API-Key'] = api_key
+        return headers
+
+    def _post(self, endpoint, payload, timeout=15):
         base_url = self._get_base_url()
         url = f"{base_url}{endpoint}"
         data = json.dumps(payload).encode('utf-8')
         req = urllib.request.Request(
             url,
             data=data,
-            headers={'Content-Type': 'application/json', 'Accept': 'application/json'}
+            headers=self._build_headers(),
         )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 res_body = response.read().decode('utf-8')
                 return True, json.loads(res_body), "OK"
+        except urllib.error.HTTPError as e:
+            detail = f"HTTP {e.code}"
+            try:
+                err_body = e.read().decode('utf-8')
+                err_json = json.loads(err_body)
+                if isinstance(err_json, dict) and err_json.get('detail'):
+                    detail = f"HTTP {e.code}: {err_json['detail']}"
+            except Exception:
+                pass
+            _logger.warning("KHDEMNI AI Client HTTP error on %s: %s", endpoint, detail)
+            return False, None, detail
         except urllib.error.URLError as e:
-            _logger.warning(f"KHDEMNI AI Client connection error to {url}: {e}")
-            return False, None, str(e)
+            _logger.warning("KHDEMNI AI Client connection error on %s: %s", endpoint, e.reason)
+            return False, None, str(e.reason)
         except Exception as e:
-            _logger.error(f"KHDEMNI AI Client unexpected error on {url}: {e}")
-            return False, None, str(e)
+            _logger.error("KHDEMNI AI Client unexpected error on %s: %s", endpoint, type(e).__name__)
+            return False, None, type(e).__name__
 
     def is_alive(self):
         base_url = self._get_base_url()
@@ -78,46 +107,20 @@ class KhdemniAIClient(models.AbstractModel):
             return False
 
     def _extract_pdf_text_local(self, raw_bytes):
-        """Extract text from PDF bytes using available Python PDF libraries."""
-        try:
-            import pypdf
-            reader = pypdf.PdfReader(io.BytesIO(raw_bytes))
-            return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
-        except ImportError:
-            pass
-        except Exception as e:
-            _logger.warning("Local pypdf extraction failed: %s", e)
-
-        try:
-            import PyPDF2
-            reader = PyPDF2.PdfReader(io.BytesIO(raw_bytes))
-            return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
-        except ImportError:
-            pass
-        except Exception as e:
-            _logger.warning("Local PyPDF2 extraction failed: %s", e)
-
-        try:
-            import fitz
-            doc = fitz.open(stream=raw_bytes, filetype="pdf")
-            return "\n".join(page.get_text() for page in doc).strip()
-        except ImportError:
-            pass
-        except Exception as e:
-            _logger.warning("Local PyMuPDF extraction failed: %s", e)
-
-        try:
-            from pdfminer.high_level import extract_text
-            return (extract_text(io.BytesIO(raw_bytes)) or "").strip()
-        except ImportError:
-            pass
-        except Exception as e:
-            _logger.warning("Local pdfminer extraction failed: %s", e)
-
+        """Extrait le texte d'un PDF localement si une bibliothèque PDF est disponible."""
+        for mod_name in ('pypdf', 'PyPDF2'):
+            try:
+                mod = __import__(mod_name)
+                reader = mod.PdfReader(io.BytesIO(raw_bytes))
+                return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+            except ImportError:
+                continue
+            except Exception as e:
+                _logger.warning("Local %s extraction failed: %s", mod_name, type(e).__name__)
         return ""
 
     def _extract_cv_local(self, file_name, file_base64):
-        """Local fallback for CV text extraction when AI service is unavailable."""
+        """Repli local pour l'extraction de CV lorsque le microservice IA est indisponible."""
         try:
             raw_bytes = base64.b64decode(file_base64)
         except Exception as e:
@@ -130,14 +133,32 @@ class KhdemniAIClient(models.AbstractModel):
                 "message": f"Décodage base64 impossible ({e}).",
             }
 
-        lower_name = (file_name or "").lower()
+        lower_name = (file_name or "").strip().lower()
         text = ""
         file_type = "UNKNOWN"
 
-        if lower_name.endswith(".pdf") or raw_bytes.startswith(b"%PDF"):
+        if lower_name.endswith(".pdf"):
+            if not raw_bytes[:16].lstrip().startswith(b"%PDF-"):
+                return {
+                    "success": False,
+                    "raw_text": "",
+                    "word_count": 0,
+                    "char_count": 0,
+                    "file_type": "PDF",
+                    "message": "Contenu PDF invalide (%PDF- manquant).",
+                }
             file_type = "PDF"
             text = self._extract_pdf_text_local(raw_bytes)
         elif lower_name.endswith(".txt"):
+            if b"\x00" in raw_bytes:
+                return {
+                    "success": False,
+                    "raw_text": "",
+                    "word_count": 0,
+                    "char_count": 0,
+                    "file_type": "TXT",
+                    "message": "Contenu binaire invalide pour un fichier TXT.",
+                }
             file_type = "TXT"
             text = raw_bytes.decode("utf-8", errors="ignore").strip()
 
@@ -149,8 +170,9 @@ class KhdemniAIClient(models.AbstractModel):
                 "word_count": words,
                 "char_count": len(text),
                 "file_type": file_type,
-                "message": "Extraction locale réussie.",
+                "message": "Extraction locale réussie (microservice IA indisponible).",
                 "extracted_profile": {},
+                "external_ai_used": False,
             }
         return {
             "success": False,
@@ -158,17 +180,30 @@ class KhdemniAIClient(models.AbstractModel):
             "word_count": 0,
             "char_count": 0,
             "file_type": file_type,
-            "message": "Aucune bibliothèque PDF locale disponible ou texte vide.",
+            "message": "Aucune bibliothèque locale disponible pour ce format ou document vide.",
+            "external_ai_used": False,
         }
 
     def extract_cv(self, file_name, file_base64):
-        """Extracts text from PDF/DOCX via base64 JSON payload, with local PDF fallback."""
+        """Extrait le texte d'un CV via FastAPI (PDF/DOCX/TXT) ou repli local."""
         success, data, msg = self._post("/api/v1/extract-cv", {
             "file_name": file_name,
             "file_base64": file_base64
         }, timeout=25)
         if success and data and data.get("success") and data.get("raw_text"):
             return data
+
+        # Ne pas contourner un rejet HTTP explicite de format/taille (400/413/415/422) par un repli
+        if not success and any(msg.startswith(f"HTTP {code}") for code in (400, 413, 415, 422)):
+            return {
+                "success": False,
+                "raw_text": "",
+                "word_count": 0,
+                "char_count": 0,
+                "file_type": "UNKNOWN",
+                "message": msg,
+                "external_ai_used": False,
+            }
 
         local_res = self._extract_cv_local(file_name, file_base64)
         if local_res.get("success"):
@@ -182,13 +217,24 @@ class KhdemniAIClient(models.AbstractModel):
             "word_count": 0,
             "char_count": 0,
             "file_type": "UNKNOWN",
-            "message": f"Service IA non joignable ({msg}) et fallback local impossible."
+            "message": f"Service IA non joignable ({msg}) et fallback local impossible.",
+            "external_ai_used": False,
         }
 
+    def _extract_justification_excerpt(self, text, start, end, max_len=200):
+        line_start = text.rfind("\n", 0, start) + 1
+        line_end = text.find("\n", end)
+        if line_end == -1:
+            line_end = len(text)
+        line = text[line_start:line_end].strip()
+        if len(line) <= max_len:
+            return line
+        return line[:max_len].strip()
+
     def _extract_skills_local(self, text, known_taxonomy=None):
-        """Local regex fallback for skill extraction."""
+        """Repli local déterministe par expressions régulières avec passage justificatif."""
         if not text:
-            return {"detected_skills": [], "total_found": 0}
+            return {"detected_skills": [], "total_found": 0, "analysis_mode": "local_regex", "external_ai_used": False}
 
         taxonomy = list(known_taxonomy or [])
         existing_names = {
@@ -202,9 +248,8 @@ class KhdemniAIClient(models.AbstractModel):
                 existing_names.add(default_entry["name"].lower())
 
         detected = {}
-        # Split CamelCase/concatenated PDF tokens (e.g. "LogicielPython" -> "Logiciel Python")
-        split_text = re.sub(r'([a-zà-ÿ])([A-Z])', r'\1 \2', text)
-        normalized_text = f"  {text}  \n  {split_text}  "
+        pad = "  "
+        normalized_text = f"{pad}{text}{pad}"
 
         for entry in taxonomy:
             canonical_name = entry.get("name")
@@ -214,46 +259,66 @@ class KhdemniAIClient(models.AbstractModel):
             patterns = [canonical_name] + (entry.get("synonyms") or [])
 
             for pattern in patterns:
-                if not pattern:
+                if not pattern or not pattern.strip():
                     continue
-                escaped = re.escape(pattern)
+                escaped = re.escape(pattern.strip())
                 regex = rf'(?<![a-zA-Z0-9_]){escaped}(?![a-zA-Z0-9_])'
                 match = re.search(regex, normalized_text, re.IGNORECASE)
                 if match:
                     confidence = 1.0 if pattern.lower() == canonical_name.lower() else 0.90
+                    orig_start = max(0, match.start() - len(pad))
+                    orig_end = max(orig_start, match.end() - len(pad))
+                    excerpt = self._extract_justification_excerpt(text, orig_start, orig_end)
                     if canonical_name not in detected or confidence > detected[canonical_name]["confidence"]:
                         detected[canonical_name] = {
                             "skill_name": canonical_name,
                             "category": category,
                             "confidence": confidence,
                             "matched_text": match.group(0),
+                            "justification_excerpt": excerpt,
+                            "detection_source": "local_regex",
                         }
                     break
 
         items = sorted(detected.values(), key=lambda x: (x["category"], x["skill_name"]))
-        return {"detected_skills": items, "total_found": len(items)}
+        return {
+            "detected_skills": items,
+            "total_found": len(items),
+            "analysis_mode": "local_regex",
+            "external_ai_used": False,
+        }
 
     def extract_skills(self, text, known_taxonomy=None):
-        """Extracts skills matching taxonomy, with local regex fallback."""
+        """Extrait les compétences correspondantes au référentiel, avec repli regex local."""
         payload = {"text": text, "known_skills": known_taxonomy or []}
         success, data, msg = self._post("/api/v1/extract-skills", payload, timeout=25)
-        if success and data and data.get("detected_skills"):
+        if success and data and isinstance(data.get("detected_skills"), list):
             return data
         return self._extract_skills_local(text, known_taxonomy)
 
-    def compute_similarity(self, text_a, text_b):
-        """Calculates semantic similarity."""
+    def compute_similarity_detailed(self, text_a, text_b):
+        """Calcule la similarité et retourne (similarity, pct, analysis_mode, external_ai_used)."""
         success, data, msg = self._post("/api/v1/semantic-similarity", {
             "text_a": text_a,
             "text_b": text_b
-        })
+        }, timeout=20)
         if success and data:
-            return data.get("similarity", 0.0), data.get("normalized_percentage", 0.0)
-        return 0.0, 0.0
+            return (
+                float(data.get("similarity", 0.0)),
+                float(data.get("normalized_percentage", 0.0)),
+                data.get("analysis_mode", "lexical_fallback"),
+                bool(data.get("external_ai_used", False)),
+            )
+        return 0.0, 0.0, "unavailable", False
+
+    def compute_similarity(self, text_a, text_b):
+        """Calcule la similarité sémantique (rétrocompatible)."""
+        sim, pct, _, _ = self.compute_similarity_detailed(text_a, text_b)
+        return sim, pct
 
     def explain_match(self, payload):
-        """Full explainable match calculation."""
-        success, data, msg = self._post("/api/v1/match/explain", payload, timeout=20)
+        """Calcul complet et explicable du matching via le microservice FastAPI."""
+        success, data, msg = self._post("/api/v1/match/explain", payload, timeout=25)
         if success and data:
             return True, data, "OK"
         return False, None, msg

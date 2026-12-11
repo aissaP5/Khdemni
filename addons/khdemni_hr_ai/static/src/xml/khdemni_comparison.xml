@@ -225,7 +225,8 @@
                                     <!-- Quick HR Decision Actions -->
                                     <t t-if="c.match_id">
                                         <div class="kh-cand-actions">
-                                            <button type="button"
+                                            <button t-if="state.isManager"
+                                                    type="button"
                                                     class="btn-success-kh btn-sm flex-grow-1"
                                                     t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'shortlisted'"
                                                     t-on-click="() => this.takeDecision(c, 'action_shortlist', 'Candidat pré-sélectionné pour entretien.')">
@@ -236,9 +237,10 @@
                                                     t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'review_needed'"
                                                     t-on-click="() => this.takeDecision(c, 'action_request_review', 'Revue technique demandée.')"
                                                     title="Demander une revue technique">
-                                                <i class="fa fa-search"/>
+                                                <i class="fa fa-search"/> Revue
                                             </button>
-                                            <button type="button"
+                                            <button t-if="state.isManager"
+                                                    type="button"
                                                     class="btn-danger-kh btn-sm"
                                                     t-att-disabled="state.updatingMatchId === c.match_id or c.hr_decision_code === 'rejected'"
                                                     t-on-click="() => this.takeDecision(c, 'action_reject', 'Candidature écartée.')"

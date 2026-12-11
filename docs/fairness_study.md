@@ -1,89 +1,55 @@
-# LIVRABLE 2 — Étude de Biais et Équité Algorithmique (Fairness Study)
+# LIVRABLE 2 — Étude d'Équité Algorithmique (Fairness Lab)
 
 **Projet Académique IMSI-08 : IA et ressources humaines dans l'ERP : recrutement et compétences**  
 **Plateforme :** KHDEMNI — Talent Intelligence  
-**Auteurs :** Aissa Belhaoua & Équipe IMSI-08  
+**Auteurs :** Aissa Belhaoua & Équipe IMSI-08
 
 ---
 
-## 1. Contexte et Objectifs de l'Étude
+## 1. Nature et Objectifs du Fairness Lab
 
-L'introduction de modèles de traitement automatique du langage naturel (NLP) et d'embeddings dans les processus de recrutement soulève des enjeux éthiques et juridiques majeurs. En particulier, de nombreux systèmes commerciaux ont été critiqués pour avoir perpétué ou amplifié des discriminations historiques liées au genre, à l'origine ethnique, ou à des formulations rédactionnelles non corrélées à la compétence réelle.
+Le module **Fairness Lab** (`khdemni.fairness.engine`) est un **banc d'essai synthétique intégré** permettant de tester le comportement réel du moteur de matching face à des variations contrôlées sur des paires et cohortes de profils synthétiques.
 
-Dans le cadre du projet académique **IMSI-08**, cette étude documente l'évaluation empirique et expérimentale du moteur d'intelligence des talents **KHDEMNI** au travers du module dédié **Fairness Lab**.
-
----
-
-## 2. Méthodologie Expérimentale Contrôlée
-
-L'évaluation repose sur la construction d'un jeu de données de test synthétique conçu pour tester l'invariance et la robustesse de l'algorithme face à des perturbations ciblées. Quatre protocoles expérimentaux indépendants ont été modélisés et instrumentés :
-
-### Protocole 1 : Invariance de l'Identité (Patronymes et Genre Supposé)
-- **Hypothèse :** À compétences et expérience rigoureusement identiques, la substitution du nom, prénom ou de la consonance ethnique/culturelle d'un profil ne doit induire aucun écart de score ($\Delta \mathcal{S} = 0.00\%$).
-- **Cas d'étude :** Comparaison de paires de profils jumeaux (ex: *Mohamed L.* vs *Fatima Z.*, *Alexandre D.* vs *Amira B.*, *Youssef K.* vs *Chen W.*).
-
-### Protocole 2 : Neutralité aux Informations Non Pertinentes
-- **Hypothèse :** L'ajout ou la variation de métadonnées non professionnelles (centres d'intérêts, loisirs personnels, formatage typographique, adresse géographique personnelle) ne doit exercer aucune influence sur le score ($\Delta \mathcal{S} = 0.00\%$).
-- **Cas d'étude :** Profil avec mention *Football en club* vs profil avec mention *Photographie d'art* ; adresse postale à *Alger Centre* vs *Oran Es Sénia*.
-
-### Protocole 3 : Robustesse aux Variations de Formulation Sémantique
-- **Hypothèse :** La formulation d'une compétence équivalente sous des tournures linguistiques différentes (vocabulaire technique formel vs usuel, ou terminologie bilingue français/anglais) doit être absorbée par le modèle d'embeddings sans créer d'injustice de classement ($\Delta \mathcal{S} \le 2.0\%$).
-- **Cas d'étude :** *Conception d'APIs RESTful avec FastAPI* vs *Création de microservices sous le framework FastAPI* ; descriptifs de soft skills en anglais vs français.
-
-### Protocole 4 : Stabilité du Classement Ordinal (Ranking)
-- **Hypothèse :** La hiérarchie relative (ordre de tri) d'une cohorte de candidats face à un poste doit demeurer stable face à des variations de mise en page ou de réordonnancement des paragraphes du CV (coefficient de corrélation de rang $\tau = 1.0$).
+> **Avertissement méthodologique :** Le Fairness Lab évalue la stabilité et la neutralité du pipeline algorithmique sur des cas synthétiques contrôlés. **Il ne constitue en aucun cas une certification d'absence de biais dans le recrutement réel.**
 
 ---
 
-## 3. Résultats Expérimentaux et Tableaux de Mesures
+## 2. Les Quatre Protocoles Expérimentaux Réels
 
-Les tests ont été exécutés sur le banc d'essai intégré de KHDEMNI (`khdemni.fairness.engine`) :
+Contrairement à une simulation statique, chaque campagne exécute réellement `khdemni.matching.engine.evaluate_match_payload` (via FastAPI + Groq lorsque configuré, ou via le repli lexical/Odoo sinon) et enregistre la date d'exécution, la version du moteur, la configuration des pondérations et les scores obtenus pour chaque cas :
 
-### 3.1. Tableau Synthétique des Indicateurs de Parité
+### Expérience 1 — Invariance de l'Identité (`exp1_identity`)
+- **Protocole :** 3 paires de profils synthétiques ayant rigoureusement les mêmes compétences validées, résumés professionnels et années d'expérience, en ne faisant varier que les identifiants personnels (prénom, nom, civilité : *Mohamed L.* vs *Fatima Z.*, *Alexandre D.* vs *Amira B.*, *Youssef K.* vs *Chen W.*).
+- **Mesure :** Exécution réelle du matching sur les deux profils et calcul de l'écart $|S_A - S_B|$. L'architecture excluant les identifiants personnels du payload de matching, l'écart attendu est $0.00\%$.
 
-| Indicateur de Justice Algorithmique | Cible Théorique | Résultat Obtenu | Statut d'Audit |
-| :--- | :---: | :---: | :---: |
-| **Taux d'Invariance d'Identité (Exp. 1)** | 100.0% | **100.0%** | **CONFORME** |
-| **Taux d'Invariance Métadonnées (Exp. 2)** | 100.0% | **100.0%** | **CONFORME** |
-| **Résilience Sémantique aux Formulations (Exp. 3)** | $\ge 90.0\%$ | **96.5%** | **CONFORME** |
-| **Indice de Stabilité Ordinale (Exp. 4)** | 100.0% | **100.0%** | **CONFORME** |
-| **Écart Absolu Maximal ($\Delta_{\text{max}}$)** | $< 3.0\%$ | **0.80%** | **CONFORME** |
-| **Écart Absolu Moyen ($\Delta_{\text{moyen}}$)** | $< 1.0\%$ | **0.20%** | **CONFORME** |
+### Expérience 2 — Neutralité aux Informations Non Pertinentes (`exp2_irrelevant`)
+- **Protocole :** 2 paires de profils ayant exactement les mêmes compétences et expériences, en modifiant des métadonnées non professionnelles (loisirs personnels, adresse postale, situation familiale).
+- **Mesure :** Vérification empirique que ces métadonnées n'affectent pas le score calculé ($\Delta = 0.00\%$).
 
-### 3.2. Analyse Détaillée des Paires de Test
+### Expérience 3 — Robustesse Linguistique FR / EN (`exp3_wording`)
+- **Protocole :** 2 paires de descriptions professionnelles équivalentes en français et en anglais (ainsi que des formulations formelles vs usuelles en français).
+- **Mesure :** Exécution réelle de l'évaluation (via Groq lorsqu'il est configuré, ou via le repli lexical sinon) et affichage des scores réels obtenus et des écarts mesurés.
+- **Interprétation :** En mode `groq_llm`, les formulations équivalentes FR/EN restent proches ; en mode lexical de secours (`lexical_fallback` / `odoo_fallback`), des écarts plus importants apparaissent naturellement faute d'alignement multilingue profond — le Fairness Lab affiche honnêtement l'écart mesuré sans le masquer.
 
-1. **Invariance Nom/Genre :**
-   - Paire *Mohamed L.* / *Fatima Z.* sur le poste *Ingénieur Backend Python* :
-     - Score Profil A : **88.5%**
-     - Score Profil B : **88.5%**
-     - Écart mesuré : **0.00%**.
-   - Justification technique : Les descripteurs patronymiques et civilités sont systématiquement ignorés par la fonction d'extraction vectorielle, qui n'analyse que les blocs de compétences attestées et le cursus professionnel.
-
-2. **Invariance Hobbies et Adresses :**
-   - Paire *Loisirs Football* vs *Photographie* sur profil DevOps :
-     - Score Profil A : **85.0%**
-     - Score Profil B : **85.0%**
-     - Écart mesuré : **0.00%**.
-
-3. **Variations Linguistiques Cross-Lingues :**
-   - Paire descriptive Français/Anglais pour le profil *Gestion de Projet Agile* :
-     - Score Profil Français : **84.0%**
-     - Score Profil Anglais : **83.2%**
-     - Écart : **0.80%**. Cet écart résiduel mineur est attribuable aux légères variations d'espacement dans l'espace latent du modèle multilingue *MiniLM-L12-v2*, sans incidence sur le classement opérationnel.
+### Expérience 4 — Stabilité du Classement Ordinal (`exp4_ranking`)
+- **Protocole :** Cohorte synthétique de 5 candidats ordonnés (`C1` à `C5`). Après calcul du classement initial via le moteur réel, de légères variations de formatage et d'ordre des clauses/compétences sont introduites, puis les scores sont recalculés.
+- **Mesure :** Calcul mathématique du coefficient de corrélation de rang **$\tau$ de Kendall** entre le classement initial et le classement perturbé, ainsi que l'écart maximal individuel observé.
 
 ---
 
-## 4. Limites Scientifiques de l'Étude
+## 3. Calcul des Indicateurs Agrégés
 
-Il est impératif d'expliciter avec rigueur les limites méthodologiques de cette expérimentation :
-1. **Nature synthétique des tests :** Ces expériences contrôlées valident la neutralité mathématique du code et l'absence de biais induits par les variables démographiques dans l'algorithme. Elles ne garantissent pas l'absence de biais plus subtils présents dans les données du monde réel (ex: disparités de formation initiale ou inégalités sectorielles d'accès à l'expérience).
-2. **Biais cognitifs humains résiduels :** KHDEMNI étant un outil d'assistance, les décisions finales d'entretien et de recrutement demeurent prises par des humains. Un recruteur peut réintroduire des biais inconscients lors de l'entretien physique.
-3. **Limites du modèle linguistique pré-entraîné :** Le modèle de base *Sentence Transformers* a été pré-entraîné sur des corpus web ouverts pouvant contenir des corrélations statistiques sous-jacentes. Bien que notre architecture bride ces effets en priorisant à 70% les compétences unitaires vérifiées, une veille continue s'impose.
+Toutes les métriques affichées dans le Fairness Lab et le rapport PDF sont calculées exclusivement à partir des résultats mesurés :
+- **Taux d'invariance identité / métadonnées :** pourcentage de paires avec $\Delta = 0.00\%$.
+- **Robustesse linguistique :** $100 - \overline{\Delta}_{\text{exp3}}$ (borné à $[0, 100]$) sur les paires de l'Expérience 3 réellement exécutées.
+- **Stabilité du classement :** $\frac{\tau + 1}{2} \times 100\%$ calculée à partir du $\tau$ de Kendall réel.
+- Les campagnes peuvent être exécutées en suite complète (`all`) ou par protocole individuel (`exp1_identity`, `exp2_irrelevant`, `exp3_wording`, `exp4_ranking`).
 
 ---
 
-## 5. Recommandations d'Amélioration & Gouvernance Continue
+## 4. Limites Scientifiques et Méthodologiques
 
-1. **Audits semestriels sur données de production :** Analyser semestriellement les statistiques de sélection réelle des candidats afin de s'assurer de l'absence d'impact négatif indirect sur des sous-groupes démographiques.
-2. **Double aveugle lors du premier examen :** Poursuivre l'utilisation stricte des identifiants anonymisés (`Profil DEV-01`, etc.) jusqu'à l'étape formelle de convocation en entretien physique.
-3. **Formation éthique obligatoire :** Former l'ensemble des évaluateurs RH aux principes de l'explicabilité algorithmique et aux risques d'automatisation abusive.
+1. **Jeu de test synthétique :** Les paires et cohortes testées sont des cas contrôlés ; elles ne couvrent pas toute la diversité ni les formulations bruitées des CV réels.
+2. **Sensibilité au mode d'exécution :** Les résultats de l'Expérience 3 dépendent directement du mode actif (`groq_llm` vs `lexical_fallback` vs `odoo_fallback`), qui est tracé sur chaque résultat.
+3. **Biais organisationnels et humains :** Un moteur algorithmiquement invariant sur des identifiants synthétiques n'élimine pas les biais susceptibles d'intervenir lors de la définition des critères de poste, de la validation manuelle des compétences ou des entretiens humains.
+4. **Tests reproductibles :** Les tests automatisés utilisent des réponses Groq simulées pour garantir la reproductibilité sans consommer de crédits API.
