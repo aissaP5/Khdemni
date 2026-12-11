@@ -284,3 +284,120 @@
         }
     }
 }
+// ======================================================
+// KHDEMNI — Responsive comparison layout
+// ======================================================
+
+@media (max-width: 992px) {
+
+    .kh-comparison-container {
+        padding: 18px;
+
+        .kh-comparison-header {
+            align-items: flex-start;
+        }
+
+        .kh-comparison-grid {
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(260px, 1fr)
+            );
+            gap: 12px;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+
+    .kh-comparison-container {
+        padding: 14px;
+
+        .kh-comparison-header {
+            flex-direction: column;
+            align-items: stretch;
+
+            h2 {
+                font-size: 23px;
+            }
+
+            .kh-job-selector {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+
+                select,
+                button {
+                    width: 100%;
+                    min-width: 0;
+                }
+            }
+        }
+
+        .kh-target-job-summary {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 12px;
+        }
+
+        .kh-comparison-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .kh-comparison-toolbar {
+            .kh-filter-bar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .kh-search-wrapper {
+                width: 100%;
+                flex-basis: 100%;
+            }
+        }
+
+        .kh-score-banner {
+            .kh-sub-scores {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+
+        .kh-cand-actions {
+            flex-wrap: wrap;
+
+            button {
+                flex: 1 1 auto;
+            }
+        }
+
+        .kh-cand-footer {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+    }
+}
+
+@media (max-width: 390px) {
+
+    .kh-comparison-container {
+        padding: 10px;
+
+        .kh-comparison-header h2 {
+            font-size: 21px;
+        }
+
+        .kh-candidate-column {
+            min-width: 0;
+        }
+
+        .kh-cand-header {
+            padding: 12px;
+        }
+
+        .kh-big-score-pill {
+            font-size: 17px;
+            padding: 5px 8px;
+        }
+    }
+}

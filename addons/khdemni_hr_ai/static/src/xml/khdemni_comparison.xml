@@ -125,7 +125,7 @@
                                                 <div class="d-flex align-items-center gap-2 flex-wrap">
                                                     <span class="kh-cand-ref"><t t-esc="c.reference"/></span>
                                                     <span t-if="c.overall_score === this.topScore and this.topScore > 0" class="kh-top-badge">
-                                                        <i class="fa fa-star"/> Top profil
+                                                        <i class="fa fa-star"/> Score le plus élevé
                                                     </span>
                                                 </div>
                                                 <div class="kh-cand-name"><t t-esc="c.name"/></div>

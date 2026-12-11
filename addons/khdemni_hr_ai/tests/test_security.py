@@ -122,53 +122,129 @@ class TestKhdemniSecurity(TransactionCase):
         })
         self.assertEqual(cand_mgr.stage, 'interview')
 
-    def test_05_multi_company_child_record_isolation(self):
-        """Les enregistrements enfants d'une autre société sont inaccessibles via ORM."""
-        company_b = self.env['res.company'].create({'name': 'Société B Test'})
+        def test_05_multi_company_child_record_isolation(self):
+         """Les enregistrements enfants d'une autre société sont inaccessibles via ORM."""
+        company_b = self.env['res.company'].create({
+            'name': 'Société B Test'
+        })
+
         job_b = self.env['khdemni.hr.job'].create({
             'name': 'Poste Société B',
             'company_id': company_b.id,
             'skill_line_ids': [
-                (0, 0, {'skill_id': self.skill.id, 'is_required': True, 'importance_weight': 1.0, 'expected_level': '3'})
+                (0, 0, {
+                    'skill_id': self.skill.id,
+                    'is_required': True,
+                    'importance_weight': 1.0,
+                    'expected_level': '3',
+                })
             ],
         })
+
         cand_b = self.env['khdemni.hr.candidate'].create({
             'name': 'Candidat Société B',
             'company_id': company_b.id,
             'skill_line_ids': [
-                (0, 0, {'skill_id': self.skill.id, 'validation_status': 'validated', 'proficiency_level': '3'})
+                (0, 0, {
+                    'skill_id': self.skill.id,
+                    'validation_status': 'validated',
+                    'proficiency_level': '3',
+                })
             ],
         })
+
         ai_client_cls = type(self.env['khdemni.ai.client'])
-        with patch.object(ai_client_cls, 'explain_match', return_value=(False, None, 'Offline')):
-            match_b = self.env['khdemni.matching.engine'].compute_single_match(job_b, cand_b)
+
+        with patch.object(
+            ai_client_cls,
+            'explain_match',
+            return_value=(False, None, 'Offline')
+        ):
+            match_b = self.env['khdemni.matching.engine'].compute_single_match(
+                job_b,
+                cand_b
+            )
 
         exp_b = self.env['khdemni.hr.fairness.experiment'].create({
             'name': 'Audit Société B',
             'company_id': company_b.id,
         })
+
         exp_b.action_run_experiment()
 
-        # L'utilisateur société A ne doit voir aucun enregistrement enfant de la société B
+        # Les enregistrements parents de la société B sont invisibles
+        # pour le responsable RH de la société A.
         self.assertFalse(
-            self.env['khdemni.hr.job.skill'].with_user(self.manager_user).search([('id', 'in', job_b.skill_line_ids.ids)])
+            self.env['khdemni.hr.job'].with_user(
+                self.manager_user
+            ).search([('id', '=', job_b.id)])
         )
-        self.assertFalse(
-            self.env['khdemni.hr.candidate.skill'].with_user(self.manager_user).search([('id', 'in', cand_b.skill_line_ids.ids)])
-        )
-        self.assertFalse(
-            self.env['khdemni.hr.match.skill.detail'].with_user(self.manager_user).search([('id', 'in', match_b.skill_detail_ids.ids)])
-        )
-        self.assertFalse(
-            self.env['khdemni.hr.fairness.result'].with_user(self.manager_user).search([('id', 'in', exp_b.result_ids.ids)])
-        )
-        self.assertEqual(match.hr_decision, 'hired')
-        self.assertEqual(self.cand.stage, 'selected')
 
-        exp = self.env['khdemni.hr.fairness.experiment'].with_user(self.manager_user).create({
+        self.assertFalse(
+            self.env['khdemni.hr.candidate'].with_user(
+                self.manager_user
+            ).search([('id', '=', cand_b.id)])
+        )
+
+        self.assertFalse(
+            self.env['khdemni.hr.match'].with_user(
+                self.manager_user
+            ).search([('id', '=', match_b.id)])
+        )
+
+        self.assertFalse(
+            self.env['khdemni.hr.fairness.experiment'].with_user(
+                self.manager_user
+            ).search([('id', '=', exp_b.id)])
+        )
+
+        # Les modèles enfants doivent également être isolés.
+        self.assertFalse(
+            self.env['khdemni.hr.job.skill'].with_user(
+                self.manager_user
+            ).search([
+                ('id', 'in', job_b.skill_line_ids.ids)
+            ])
+        )
+
+        self.assertFalse(
+            self.env['khdemni.hr.candidate.skill'].with_user(
+                self.manager_user
+            ).search([
+                ('id', 'in', cand_b.skill_line_ids.ids)
+            ])
+        )
+
+        self.assertFalse(
+            self.env['khdemni.hr.match.skill.detail'].with_user(
+                self.manager_user
+            ).search([
+                ('id', 'in', match_b.skill_detail_ids.ids)
+            ])
+        )
+
+        self.assertFalse(
+            self.env['khdemni.hr.fairness.result'].with_user(
+                self.manager_user
+            ).search([
+                ('id', 'in', exp_b.result_ids.ids)
+            ])
+        )
+
+        # Vérification indépendante du fonctionnement du Fairness Lab
+        # pour le responsable RH de la société A.
+        exp = self.env[
+            'khdemni.hr.fairness.experiment'
+        ].with_user(self.manager_user).create({
             'name': 'Audit Manager Test',
             'experiment_type': 'exp1_identity',
         })
-        with patch.object(ai_client_cls, 'explain_match', return_value=(False, None, 'Offline')):
+
+        with patch.object(
+            ai_client_cls,
+            'explain_match',
+            return_value=(False, None, 'Offline')
+        ):
             exp.with_user(self.manager_user).action_run_experiment()
+
         self.assertEqual(exp.status, 'completed')

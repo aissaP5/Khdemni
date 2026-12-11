@@ -153,7 +153,12 @@ async def extract_cv_upload(
     external_ai_used = False
     privacy_notice = "Extraction locale uniquement (aucune donnée transmise à un service externe)."
 
-    if success and text and groq_client.is_configured():
+    if (
+    success
+    and text
+    and groq_client.is_configured()
+    and settings.GROQ_CV_EXTRACTION_ENABLED
+    ):
         prof_data = groq_client.extract_profile_from_cv(text)
         if isinstance(prof_data, dict):
             external_ai_used = True

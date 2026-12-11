@@ -35,6 +35,10 @@ class Settings:
         raw_groq = os.getenv("GROQ_API_KEY", "").strip()
         self.GROQ_API_KEY: str = "" if raw_groq in _PLACEHOLDER_KEYS else raw_groq
         self.GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip() or "openai/gpt-oss-20b"
+        self.GROQ_CV_EXTRACTION_ENABLED: bool = _parse_bool(
+        os.getenv("GROQ_CV_EXTRACTION_ENABLED", "false"),
+        default=False,
+        )
         self.GROQ_BASE_URL: str = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip()
         try:
             self.GROQ_TIMEOUT_SECONDS: float = max(1.0, min(60.0, float(os.getenv("GROQ_TIMEOUT_SECONDS", "20.0"))))

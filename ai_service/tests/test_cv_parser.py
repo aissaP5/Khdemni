@@ -160,9 +160,12 @@ class TestCVParserAndSkills(unittest.TestCase):
                 },
             ]
         }
-        with patch.object(groq_client, "is_configured", return_value=True), \
-             patch.object(groq_client, "_chat_json", return_value=fake_resp):
-            items, mode, ext_used = extract_skills_hybrid_detailed("Développeur Python confirmé avec 3 ans d'expérience.")
+        with patch.object(settings, "GROQ_CV_EXTRACTION_ENABLED", True), \
+            patch.object(groq_client, "is_configured", return_value=True), \
+            patch.object(groq_client, "_chat_json", return_value=fake_resp):
+            items, mode, ext_used = extract_skills_hybrid_detailed(
+                "Développeur Python confirmé avec 3 ans d'expérience."
+        )
         names = [i.skill_name for i in items]
         self.assertIn("Python", names)
         self.assertNotIn("Docker", names)
@@ -174,9 +177,13 @@ class TestCVParserAndSkills(unittest.TestCase):
         from app.services.groq_client import groq_client
         from app.services.skill_extractor import extract_skills_hybrid_detailed
 
-        with patch.object(groq_client, "is_configured", return_value=True), \
-             patch.object(groq_client, "_chat_json", return_value=None):
-            items, mode, ext_used = extract_skills_hybrid_detailed("Développeur Python.")
+        with patch.object(settings, "GROQ_CV_EXTRACTION_ENABLED", True), \
+            patch.object(groq_client, "is_configured", return_value=True), \
+            patch.object(groq_client, "_chat_json", return_value=None):
+                
+            items, mode, ext_used = extract_skills_hybrid_detailed(
+                "Développeur Python."
+    )
         self.assertTrue(any(i.skill_name == "Python" for i in items))
         self.assertEqual(mode, "taxonomy_fallback_after_groq_error")
         self.assertTrue(ext_used)

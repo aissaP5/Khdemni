@@ -5,17 +5,18 @@
         <field name="model">khdemni.hr.fairness.experiment</field>
         <field name="arch" type="xml">
             <list string="Campagnes d'Audit d'Équité">
-                <field name="name"/>
-                <field name="experiment_type"/>
-                <field name="execution_date"/>
-                <field name="engine_mode"/>
-                <field name="status" widget="badge" decoration-success="status == 'completed'" decoration-warning="status == 'running'" decoration-muted="status == 'draft'"/>
-                <field name="identity_invariance_rate" string="Invariance Identité (%)" widget="progressbar"/>
-                <field name="irrelevant_invariance_rate" string="Invariance Métadonnées (%)" widget="progressbar"/>
-                <field name="wording_resilience_rate" string="Robustesse Linguistique (%)" widget="progressbar"/>
-                <field name="ranking_stability_rate" string="Stabilité Ranking (%)" widget="progressbar"/>
-                <field name="kendall_tau" string="τ Kendall"/>
-                <field name="mean_score_delta" string="Écart moyen (%)"/>
+                <field name="name" />
+                <field name="experiment_type" />
+                <field name="execution_date" />
+                <field name="engine_mode" />
+                <field name="status" widget="badge" decoration-success="status == 'completed'"
+                    decoration-warning="status == 'running'" decoration-muted="status == 'draft'" />
+                <field name="identity_invariance_display" string="Invariance Identité" />
+                <field name="irrelevant_invariance_display" string="Invariance Métadonnées" />
+                <field name="wording_resilience_display" string="Robustesse Linguistique" />
+                <field name="ranking_stability_display" string="Stabilité Ranking" />
+                <field name="kendall_tau_display" string="τ Kendall" />
+                <field name="mean_score_delta" string="Écart moyen (%)" />
             </list>
         </field>
     </record>
@@ -26,30 +27,37 @@
         <field name="arch" type="xml">
             <form string="Banc d'Essai Synthétique — Fairness Lab">
                 <header>
-                    <button name="action_run_experiment" string="Exécuter le banc d'essai" type="object" class="btn-primary" groups="khdemni_hr_ai.group_khdemni_manager"/>
-                    <field name="status" widget="statusbar" statusbar_visible="draft,running,completed"/>
+                    <button name="action_run_experiment" string="Exécuter le banc d'essai"
+                        type="object" class="btn-primary"
+                        groups="khdemni_hr_ai.group_khdemni_manager" />
+                    <field name="status" widget="statusbar"
+                        statusbar_visible="draft,running,completed" />
                 </header>
                 <sheet>
                     <div class="alert alert-warning mb-3" role="alert">
-                        <strong>Limites méthodologiques :</strong> Le Fairness Lab est un banc d'essai synthétique sur cas contrôlés. Il permet de vérifier le comportement du moteur réel sur des paires synthétiques, mais ne constitue pas une certification d'absence de biais dans le recrutement réel.
-                    </div>
+                        <strong>Limites méthodologiques :</strong> Le Fairness Lab est un banc
+                        d'essai synthétique sur cas contrôlés. Il permet de vérifier le comportement
+                        du moteur réel sur des paires synthétiques, mais ne constitue pas une
+                        certification d'absence de biais dans le recrutement réel. </div>
                     <div class="oe_title">
                         <span class="o_form_label">Banc d'Essai Synthétique (IMSI-08)</span>
-                        <h1><field name="name"/></h1>
+                        <h1>
+                            <field name="name" />
+                        </h1>
                     </div>
                     <group>
                         <group>
-                            <field name="company_id" invisible="1"/>
-                            <field name="experiment_type"/>
-                            <field name="execution_date"/>
-                            <field name="engine_mode"/>
-                            <field name="algorithm_version"/>
+                            <field name="company_id" invisible="1" />
+                            <field name="experiment_type" />
+                            <field name="execution_date" />
+                            <field name="engine_mode" />
+                            <field name="algorithm_version" />
                         </group>
                         <group>
-                            <field name="profiles_tested_count"/>
-                            <field name="pairs_tested_count"/>
-                            <field name="kendall_tau"/>
-                            <field name="config_snapshot"/>
+                            <field name="profiles_tested_count" />
+                            <field name="pairs_tested_count" />
+                            <field name="kendall_tau_display" />
+                            <field name="config_snapshot" />
                         </group>
                     </group>
 
@@ -57,25 +65,30 @@
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Invariance Identité</span>
-                                <h2 class="font-weight-bold text-success mb-0"><field name="identity_invariance_rate"/>%</h2>
+                                <h2 class="font-weight-bold text-success mb-0">
+                                    <field name="identity_invariance_display" nolabel="1"/>
+                                </h2>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Invariance Métadonnées</span>
-                                <h2 class="font-weight-bold text-success mb-0"><field name="irrelevant_invariance_rate"/>%</h2>
+                                <h2 class="font-weight-bold text-success mb-0"><field
+                                        name="irrelevant_invariance_display" nolabel="1"/>%</h2>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Robustesse Linguistique</span>
-                                <h2 class="font-weight-bold text-primary mb-0"><field name="wording_resilience_rate"/>%</h2>
+                                <h2 class="font-weight-bold text-primary mb-0"><field
+                                        name="wording_resilience_display" nolabel="1"/>%</h2>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Stabilité Classement</span>
-                                <h2 class="font-weight-bold text-primary mb-0"><field name="ranking_stability_rate"/>%</h2>
+                                <h2 class="font-weight-bold text-primary mb-0"><field
+                                        name="ranking_stability_display" nolabel="1"/>%</h2>
                             </div>
                         </div>
                     </div>
@@ -83,29 +96,32 @@
                     <notebook>
                         <page string="Cas de test synthétiques unitaires" name="test_cases">
                             <field name="result_ids" readonly="1">
-                                <list decoration-success="is_compliant" decoration-danger="not is_compliant">
-                                    <field name="test_case_name"/>
-                                    <field name="experiment_type" widget="badge"/>
-                                    <field name="profile_a_desc" optional="show"/>
-                                    <field name="profile_b_desc" optional="show"/>
-                                    <field name="score_a" string="Score A (%)"/>
-                                    <field name="score_b" string="Score B (%)"/>
-                                    <field name="score_delta" string="Écart |Δ| (%)"/>
-                                    <field name="engine_mode" string="Mode"/>
-                                    <field name="is_compliant" widget="boolean_toggle"/>
-                                    <field name="observation"/>
+                                <list decoration-success="is_compliant"
+                                    decoration-danger="not is_compliant">
+                                    <field name="test_case_name" />
+                                    <field name="experiment_type" widget="badge" />
+                                    <field name="profile_a_desc" optional="show" />
+                                    <field name="profile_b_desc" optional="show" />
+                                    <field name="score_a" string="Score A (%)" />
+                                    <field name="score_b" string="Score B (%)" />
+                                    <field name="score_delta" string="Écart |Δ| (%)" />
+                                    <field name="engine_mode" string="Mode" />
+                                    <field name="is_compliant" widget="boolean_toggle" />
+                                    <field name="observation" />
                                 </list>
                             </field>
                         </page>
                         <page string="Conclusions d'Audit &amp; Limites" name="findings">
-                            <field name="summary_findings" placeholder="Conclusions mesurées et limites méthodologiques..."/>
+                            <field name="summary_findings"
+                                placeholder="Conclusions mesurées et limites méthodologiques..." />
                         </page>
                         <page string="Recommandations de Gouvernance Éthique" name="recommendations">
-                            <field name="recommendations" placeholder="Recommandations pour la commission de recrutement..."/>
+                            <field name="recommendations"
+                                placeholder="Recommandations pour la commission de recrutement..." />
                         </page>
                     </notebook>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>

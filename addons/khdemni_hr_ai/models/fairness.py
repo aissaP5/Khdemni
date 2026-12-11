@@ -47,6 +47,32 @@ class KhdemniFairnessExperiment(models.Model):
     ranking_stability_rate = fields.Float(string='Stabilité du classement (%)', digits=(5, 1), readonly=True)
     kendall_tau = fields.Float(string='Coefficient τ de Kendall', digits=(4, 3), readonly=True)
 
+        # Champs d'affichage des métriques réellement exécutées
+    identity_invariance_display = fields.Char(
+        string='Invariance identité',
+        compute='_compute_metric_displays',
+    )
+
+    irrelevant_invariance_display = fields.Char(
+        string='Invariance métadonnées',
+        compute='_compute_metric_displays',
+    )
+
+    wording_resilience_display = fields.Char(
+        string='Robustesse linguistique',
+        compute='_compute_metric_displays',
+    )
+
+    ranking_stability_display = fields.Char(
+        string='Stabilité du classement',
+        compute='_compute_metric_displays',
+    )
+
+    kendall_tau_display = fields.Char(
+        string='Tau de Kendall',
+        compute='_compute_metric_displays',
+    )
+
     max_score_delta = fields.Float(string='Écart maximal observé (%)', digits=(5, 2), readonly=True)
     mean_score_delta = fields.Float(string='Écart moyen observé (%)', digits=(5, 2), readonly=True)
 
@@ -58,6 +84,50 @@ class KhdemniFairnessExperiment(models.Model):
         'experiment_id',
         string='Détail des cas de test synthétiques',
     )
+    @api.depends(
+        'result_ids.experiment_type',
+        'identity_invariance_rate',
+        'irrelevant_invariance_rate',
+        'wording_resilience_rate',
+        'ranking_stability_rate',
+        'kendall_tau',
+    )
+    def _compute_metric_displays(self):
+
+        for rec in self:
+            executed_types = set(
+                rec.result_ids.mapped('experiment_type')
+            )
+
+            rec.identity_invariance_display = (
+                f"{rec.identity_invariance_rate:.1f} %"
+                if 'exp1_identity' in executed_types
+                else _("Non exécutée")
+            )
+
+            rec.irrelevant_invariance_display = (
+                f"{rec.irrelevant_invariance_rate:.1f} %"
+                if 'exp2_irrelevant' in executed_types
+                else _("Non exécutée")
+            )
+
+            rec.wording_resilience_display = (
+                f"{rec.wording_resilience_rate:.1f} %"
+                if 'exp3_wording' in executed_types
+                else _("Non exécutée")
+            )
+
+            rec.ranking_stability_display = (
+                f"{rec.ranking_stability_rate:.1f} %"
+                if 'exp4_ranking' in executed_types
+                else _("Non exécutée")
+            )
+
+            rec.kendall_tau_display = (
+                f"{rec.kendall_tau:.3f}"
+                if 'exp4_ranking' in executed_types
+                else _("Non exécutée")
+            )
 
     def action_run_experiment(self):
         """Lance l'exécution réelle de l'audit synthétique (Responsable RH uniquement)."""

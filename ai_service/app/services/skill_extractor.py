@@ -3,6 +3,7 @@ import logging
 from typing import List, Dict, Optional, Tuple
 from app.schemas import SkillTaxonomyItem, ExtractedSkillItem
 from app.services.groq_client import groq_client
+from app.config import settings
 
 logger = logging.getLogger("khdemni.ai.skill_extractor")
 
@@ -122,7 +123,11 @@ def extract_skills_hybrid_detailed(
     Retourne (compétences_détectées, mode_analyse, external_ai_used).
     """
     base_detected = {item.skill_name: item for item in extract_skills_from_text(text, known_skills)}
-    if not text or not groq_client.is_configured():
+    if (
+    not text
+    or not groq_client.is_configured()
+    or not settings.GROQ_CV_EXTRACTION_ENABLED
+    ):
         return (
             sorted(list(base_detected.values()), key=lambda x: (x.category, x.skill_name)),
             "taxonomy_only",

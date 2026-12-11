@@ -325,7 +325,12 @@ class KhdemniCandidate(models.Model):
         if not ready_lines:
             names = ", ".join(missing_level_lines.mapped('skill_id.name'))
             raise UserError(
-                _("Veuillez d'abord renseigner le niveau de maîtrise (1 à 5) et l'expérience pour les compétences en attente : %s")
+                _(
+                   "Veuillez renseigner le niveau de maîtrise (1 à 5) "
+                   "pour les compétences en attente : %s. "
+                   "Les années de pratique peuvent rester à 0 "
+                   "si elles ne sont pas connues."
+                )
                 % names
             )
 
@@ -357,6 +362,50 @@ class KhdemniCandidate(models.Model):
         self._check_evaluator_access()
         self.write({'stage': 'verified', 'profile_info_status': 'confirmed'})
 
+    def action_view_matches(self):
+        """Ouvre les évaluations de compatibilité du candidat."""
+
+        self.ensure_one()
+        self._check_evaluator_access()
+
+        return {
+            'name': _('Évaluations du candidat'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'khdemni.hr.match',
+            'view_mode': 'list,form',
+            'domain': [
+                ('candidate_id', '=', self.id)
+            ],
+            'context': {
+                'default_candidate_id': self.id,
+            },
+            'target': 'current',
+        }
+
+    def action_view_highest_match(self):
+        """Ouvre la meilleure évaluation du candidat."""
+
+        self.ensure_one()
+        self._check_evaluator_access()
+
+        best_match = self.match_ids.sorted(
+            key=lambda match: match.overall_score,
+            reverse=True,
+        )[:1]
+
+        if not best_match:
+            raise UserError(
+                _("Aucune évaluation n'est disponible pour ce candidat.")
+            )
+
+        return {
+            'name': _('Meilleure évaluation'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'khdemni.hr.match',
+            'res_id': best_match.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
     def action_analyze_for_job(self):
         """Lance l'analyse d'adéquation IA pour le poste visé par ce candidat."""
         self.ensure_one()
