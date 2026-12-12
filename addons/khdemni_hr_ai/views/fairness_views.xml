@@ -74,21 +74,21 @@
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Invariance Métadonnées</span>
                                 <h2 class="font-weight-bold text-success mb-0"><field
-                                        name="irrelevant_invariance_display" nolabel="1"/>%</h2>
+                                        name="irrelevant_invariance_display" nolabel="1"/></h2>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Robustesse Linguistique</span>
                                 <h2 class="font-weight-bold text-primary mb-0"><field
-                                        name="wording_resilience_display" nolabel="1"/>%</h2>
+                                        name="wording_resilience_display" nolabel="1"/></h2>
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="card p-2 border-0 bg-light shadow-sm">
                                 <span class="text-muted small">Stabilité Classement</span>
                                 <h2 class="font-weight-bold text-primary mb-0"><field
-                                        name="ranking_stability_display" nolabel="1"/>%</h2>
+                                        name="ranking_stability_display" nolabel="1"/></h2>
                             </div>
                         </div>
                     </div>
